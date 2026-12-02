@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>สร้าง Prompt นิทานฝึกอ่านภาษาไทย</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; color: #1e293b; }
+    .card-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+    .input-field { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; transition: border-color 0.2s; background: #fff; }
+    .input-field:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
+    .word-chip { cursor: pointer; user-select: none; transition: all 0.15s; }
+    .word-chip:hover { transform: translateY(-1px); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+  </style>
+</head>
+<body class="py-6 px-3 md:px-6">
+  <div class="max-w-5xl mx-auto space-y-6">
+
+    <!-- ส่วนหัวเว็บ -->
+    <header class="space-y-1">
+      <h1 class="text-2xl md:text-3xl font-bold text-slate-900">สร้าง Prompt นิทานฝึกอ่านภาษาไทย</h1>
+      <p class="text-sm text-slate-500">กรอกหรือเลือกข้อมูลที่ต้องการ กดปุ่มสร้าง แล้วคัดลอกข้อความไปวางใน NotebookLM เพื่อสร้างหนังสือนิทานภาพแบบสไลด์</p>
+    </header>
+
+    <!-- ส่วนที่ 1: ข้อมูลที่ครูกำหนด -->
+    <section class="card-box space-y-5">
+      <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">ข้อมูลที่ครูกำหนด</h2>
+
+      <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm px-4 py-2.5 rounded-lg">
+        ข้อมูลที่ครูกำหนดในส่วนนี้ สามารถพิมพ์ทับได้เลย หรือกด <strong>"ล้างฟอร์ม"</strong> เพื่อเริ่มใหม่
+      </div>
+
+      <!-- ชื่อเรื่อง -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">
+          ชื่อเรื่อง <span class="text-xs font-normal text-slate-400">(แสดงในปุ่มหน้าปก เน้นใช้สั้นๆ ตั้งชื่อเอง)</span>
+        </label>
+        <input id="storyTitle" type="text" placeholder="ชื่อเรื่องของนิทาน เช่น เที่ยวตลาดน้ำบางปะอิน" class="input-field" />
+      </div>
+
+      <!-- ชุดหนังสือ / เล่มที่ -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">หนังสือส่งเสริมการอ่าน ชุด <span class="text-xs font-normal text-slate-400">(แสดงหน้าปก)</span></label>
+          <select id="bookSeries" class="input-field">
+            <option value="">ยังไม่ได้เลือก</option>
+            <option value="ชุมชน">ชุมชน</option>
+            <option value="สถานที่ท่องเที่ยว" selected>สถานที่ท่องเที่ยว</option>
+            <option value="ประวัติศาสตร์">ประวัติศาสตร์</option>
+            <option value="อาชีพ">อาชีพ</option>
+            <option value="ประเพณีไทย">ประเพณีไทย</option>
+            <option value="วิถีชีวิต">วิถีชีวิต</option>
+            <option value="สิ่งแวดล้อม">สิ่งแวดล้อม</option>
+            <option value="บุคคลสำคัญ">บุคคลสำคัญ</option>
+            <option value="วรรณคดีท้องถิ่น">วรรณคดีท้องถิ่น</option>
+            <option value="สัมพันธ์ชุมชน">สัมพันธ์ชุมชน</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">เล่มที่ <span class="text-xs font-normal text-slate-400">(ใส่ได้ตามชุดที่เลือก แก้ไขได้)</span></label>
+          <input id="bookNumber" type="text" value="3" class="input-field" />
+        </div>
+      </div>
+
+      <!-- ระดับชั้น / จำนวนหน้า -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ระดับชั้น</label>
+          <select id="gradeLevel" onchange="updateSummaryText()" class="input-field">
+            <option value="ประถมศึกษาปีที่ 1" selected>ประถมศึกษาปีที่ 1</option>
+            <option value="ประถมศึกษาปีที่ 2">ประถมศึกษาปีที่ 2</option>
+            <option value="ประถมศึกษาปีที่ 3">ประถมศึกษาปีที่ 3</option>
+            <option value="ประถมศึกษาปีที่ 4">ประถมศึกษาปีที่ 4</option>
+            <option value="ประถมศึกษาปีที่ 5">ประถมศึกษาปีที่ 5</option>
+            <option value="ประถมศึกษาปีที่ 6">ประถมศึกษาปีที่ 6</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนหน้าเนื้อเรื่อง <span class="text-xs font-normal text-slate-400">(ไม่นับหน้าปก)</span></label>
+          <select id="pageCount" onchange="updateSummaryText()" class="input-field">
+            <option value="6">6 หน้า</option>
+            <option value="8" selected>8 หน้า</option>
+            <option value="10">10 หน้า</option>
+            <option value="12">12 หน้า</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- หัวข้อหรือสถานที่หลัก -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">หัวข้อหรือสถานที่หลัก <span class="text-rose-500">*</span></label>
+        <input id="mainLocation" type="text" value="อำเภอบางปะอิน จังหวัดพระนครศรีอยุธยา" class="input-field" />
+      </div>
+
+      <!-- คลังคำพื้นฐาน -->
+      <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <label class="block text-sm font-medium text-slate-700">คำพื้นฐานที่ต้องการให้มีในนิทาน <span class="text-rose-500">*</span></label>
+
+        <!-- คำที่เลือกแล้ว -->
+        <div id="selectedWordsBox" class="flex flex-wrap gap-2 min-h-[38px] p-2 bg-white rounded-lg border border-slate-200"></div>
+
+        <div class="flex justify-between items-center text-xs text-slate-500">
+          <span id="selectedCountLabel">เลือกแล้ว 0 คำ</span>
+          <button type="button" onclick="clearSelectedWords()" class="text-rose-600 hover:underline font-medium">ล้างคำที่เลือก</button>
+        </div>
+
+        <!-- เลือกบัญชีคำ + สุ่มคำ -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <select id="wordBankGrade" onchange="renderWordGrid()" class="input-field md:col-span-2">
+            <option value="p1">บัญชีคำ ป.1</option>
+            <option value="p2">บัญชีคำ ป.2</option>
+            <option value="p3">บัญชีคำ ป.3</option>
+            <option value="p4">บัญชีคำ ป.4</option>
+            <option value="p5">บัญชีคำ ป.5</option>
+            <option value="p6">บัญชีคำ ป.6</option>
+          </select>
+          <button type="button" onclick="randomWordsFromBank()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium transition">
+            สุ่มคำในบัญชี (8 คำ)
+          </button>
+        </div>
+
+        <!-- พิมพ์เพิ่มคำเอง -->
+        <div class="flex gap-2">
+          <input id="customWordInput" type="text" placeholder="พิมพ์คำศัพท์ แล้วกดเพิ่ม หรือกด Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomWord();}" class="input-field" />
+          <button type="button" onclick="addCustomWord()" class="bg-teal-600 hover:bg-teal-700 text-white rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition">
+            เพิ่มคำที่พิมพ์
+          </button>
+        </div>
+
+        <!-- ตารางคำศัพท์ให้คลิก -->
+        <div id="wordBankGrid" class="max-h-48 overflow-y-auto bg-white p-3 rounded-lg border border-slate-200 flex flex-wrap gap-1.5"></div>
+        <p id="bankInfoText" class="text-xs text-slate-400">คลิกคำเพื่อเลือก หรือคลิกซ้ำเพื่อเอาออก</p>
+      </div>
+
+      <!-- สถานที่หรือสิ่งสำคัญ -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">สถานที่หรือสิ่งสำคัญที่ต้องการให้ปรากฏ</label>
+        <input id="landmarks" type="text" value="พระราชวังบางปะอิน แม่น้ำเจ้าพระยา ตลาดริมน้ำ" class="input-field" />
+      </div>
+
+      <!-- ตัวละครหลัก & ตัวละครรอง -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนตัวละครหลัก</label>
+          <select id="mainCharCount" onchange="renderCharacterInputs()" class="input-field">
+            <option value="1" selected>1 ตัว</option>
+            <option value="2">2 ตัว</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนตัวละครรอง</label>
+          <select id="subCharCount" onchange="renderCharacterInputs()" class="input-field">
+            <option value="0">0 ตัว</option>
+            <option value="1" selected>1 ตัว</option>
+            <option value="2">2 ตัว</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="charactersContainer" class="space-y-4"></div>
+
+      <!-- ข้อคิด -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">ข้อคิดที่ต้องการสอดแทรก</label>
+        <input id="moralLesson" type="text" value="ความมีน้ำใจและความรักบ้านเกิด" class="input-field" />
+      </div>
+
+      <!-- ระดับความยากในการอ่าน -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">ระดับความยากในการอ่าน</label>
+        <div class="flex flex-wrap gap-6 text-sm">
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="difficulty" value="ง่ายมาก (ประโยคสั้นๆ 3-5 คำ เหมาะสำหรับผู้เริ่มต้นหัดอ่าน)" class="accent-teal-600 w-4 h-4" />
+            <span>ง่ายมาก</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="difficulty" value="ง่าย (ประโยคกระชับ อ่านคล่อง เข้าใจง่าย เหมาะกับวัยประถม)" checked class="accent-teal-600 w-4 h-4" />
+            <span>ง่าย</span>
+          </label>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input type="radio" name="difficulty" value="ปานกลาง (มีคำขยายและบทสนทนาที่หลากหลายขึ้น)" class="accent-teal-600 w-4 h-4" />
+            <span>ปานกลาง</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- รูปแบบภาพประกอบ -->
+      <div class="space-y-3">
+        <label class="block text-sm font-medium text-slate-700">รูปแบบภาพประกอบ</label>
+        <select id="artStyleSelect" onchange="updateArtPreview()" class="input-field">
+          <option value="การ์ตูนน่ารัก (Cute Children's Book Illustration)" selected>การ์ตูนน่ารัก</option>
+          <optgroup label="สไตล์ญี่ปุ่น (Japanese Style)">
+            <option value="อนิเมะญี่ปุ่นสดใส (Bright Japanese Anime Style)">อนิเมะ (Anime)</option>
+            <option value="จิบิตัวเล็กน่ารัก (Chibi Cute Style)">จิบิ (Chibi)</option>
+            <option value="สตูดิโอ จิบลิ สีพาสเทลอบอุ่น (Studio Ghibli Inspired)">สตูดิโอ จิบลิ (Studio Ghibli)</option>
+          </optgroup>
+          <optgroup label="สไตล์ตะวันตก (Western Style)">
+            <option value="ดิสนีย์ 2D คลาสสิก (Classic 2D Disney Style)">ดิสนีย์ 2D (Classic 2D Disney)</option>
+            <option value="พิกซาร์ 3D นุ่มนวล (Pixar / DreamWorks 3D Style)">พิกซาร์ / ดรีมเวิร์กส์ 3D (Pixar 3D)</option>
+            <option value="มินิมอลการ์ตูน (Minimalist Cartoon)">มินิมอลการ์ตูน (Minimalist Cartoon)</option>
+          </optgroup>
+          <optgroup label="ศิลปะสมัยใหม่และดิจิทัล">
+            <option value="แฟลตดีไซน์ สีสันสดใส (Colorful Flat Design)">แฟลตดีไซน์ (Flat Design)</option>
+            <option value="เวกเตอร์อาร์ต คมชัด (Clean Vector Art)">เวกเตอร์อาร์ต (Vector Art)</option>
+            <option value="อาร์ตทอย 3D (3D Vinyl Art Toy Style)">อาร์ตทอย (Art Toy)</option>
+          </optgroup>
+          <optgroup label="งานฝีมือและพื้นผิววัสดุ (Handmade & Texture)">
+            <option value="ดินน้ำมันปั้น 3D (3D Claymation Style)">ดินน้ำมัน 3D (3D Clay)</option>
+            <option value="สีน้ำละมุนบนกระดาษ (Soft Watercolor Painting)">สีน้ำ (Watercolor)</option>
+            <option value="สีชอล์กและดินสอสี (Crayon & Colored Pencil)">สีชอล์ก / ดินสอสี (Crayon / Colored Pencil)</option>
+            <option value="ศิลปะตัดกระดาษซ้อนมิติ (Layered Paper Cut Art)">ตัดกระดาษ (Paper Cut)</option>
+          </optgroup>
+        </select>
+
+        <!-- กล่องตัวอย่างสไตล์ภาพ -->
+        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
+          <div class="w-16 h-16 rounded-xl bg-amber-100 flex items-center justify-center text-3xl shrink-0">🎨</div>
+          <div>
+            <div id="artPreviewTitle" class="font-semibold text-slate-800 text-sm">ตัวอย่างสไตล์: การ์ตูนน่ารัก</div>
+            <div id="artPreviewDesc" class="text-xs text-slate-500 mt-0.5">ภาพที่เป็นมิตรอ่านง่ายเหมาะสำหรับเด็กเล็ก ลายเส้นสะอาด สีสันสดใส</div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">พิมพ์รูปแบบภาพเพิ่มเติม <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span></label>
+          <input id="customArtNote" type="text" placeholder="เช่น โทนสีพาสเทล ลายเส้นคมชัด ตัวละครหัวโต บรรยากาศอบอุ่น" class="input-field" />
+        </div>
+      </div>
+
+      <!-- รูปแบบแบบฝึกหัดท้ายเรื่อง -->
+      <div class="space-y-2 pt-2">
+        <label class="block text-sm font-medium text-slate-700">รูปแบบแบบฝึกหัดท้ายเรื่อง <span class="text-xs font-normal text-slate-400">(เลือกได้มากกว่า 1 แบบ ระบบสรุป 1 หน้าต่อแบบ)</span></label>
+        <div class="flex flex-wrap gap-2">
+          <label class="cursor-pointer">
+            <input type="checkbox" name="exerciseType" value="เติมคำให้ตรงกับภาพ" checked onchange="updateSummaryText()" class="peer hidden" />
+            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
+              ✓ เติมคำให้ตรงกับภาพ
+            </span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" name="exerciseType" value="ดูภาพแล้วแต่งประโยค" checked onchange="updateSummaryText()" class="peer hidden" />
+            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
+              ✓ ดูภาพแล้วแต่งประโยค
+            </span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" name="exerciseType" value="เรียงลำดับเหตุการณ์จากภาพ" onchange="updateSummaryText()" class="peer hidden" />
+            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
+              เรียงเรื่องจากภาพ
+            </span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" name="exerciseType" value="แต่งประโยคจากคำพื้นฐานที่กำหนด" onchange="updateSummaryText()" class="peer hidden" />
+            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
+              แต่งประโยคจากคำที่กำหนด
+            </span>
+          </label>
+        </div>
+        <p id="structureSummary" class="text-xs text-slate-500 pt-1"></p>
+      </div>
+    </section>
+
+    <!-- ส่วนที่ 2: หน้าคณะผู้จัดทำ -->
+    <section class="card-box space-y-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">หน้าคณะผู้จัดทำ</h2>
+        <p class="text-xs text-slate-500 mt-0.5">ข้อมูลส่วนนี้จะถูกนำไปใส่ในหน้าเกี่ยวกับคณะผู้จัดทำ พร้อมคำนำ (สามารถเว้นว่างหรือแก้ไขได้ตามต้องการ)</p>
+      </div>
+
+      <!-- คณะที่ปรึกษา -->
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-slate-700">คณะที่ปรึกษา <span class="text-xs font-normal text-slate-400">(แก้ไขและเพิ่มลดตามกำหนดได้)</span></label>
+        <div id="advisorsList" class="space-y-2"></div>
+        <button type="button" onclick="addAdvisor()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+          + เพิ่มที่ปรึกษา
+        </button>
+      </div>
+
+      <!-- คณะกรรมการพิจารณา -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">คณะกรรมการพิจารณาคัดหนังสือส่งเสริมการอ่าน <span class="text-xs font-normal text-slate-400">(บรรทัดละ 1 ชื่อ)</span></label>
+        <textarea id="reviewCommittee" rows="2" placeholder="ชื่อ นามสกุล ตำแหน่ง" class="input-field"></textarea>
+      </div>
+
+      <!-- คณะกรรมการวิชาการ -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">คณะกรรมการวิชาการ <span class="text-xs font-normal text-slate-400">(บรรทัดละ 1 ชื่อ)</span></label>
+        <textarea id="academicCommittee" rows="2" placeholder="ชื่อ นามสกุล ตำแหน่ง" class="input-field"></textarea>
+      </div>
+
+      <!-- ผู้แต่ง -->
+      <div class="space-y-2">
+        <label class="block text-sm font-medium text-slate-700">ผู้แต่ง <span class="text-xs font-normal text-slate-400">(ใส่ชื่อและโรงเรียนของแต่ละคน)</span></label>
+        <div id="authorsList" class="space-y-2"></div>
+        <button type="button" onclick="addAuthor()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
+          + เพิ่มผู้แต่ง
+        </button>
+      </div>
+    </section>
+
+    <!-- ปุ่มสร้าง Prompt และ ล้างฟอร์ม -->
+    <div class="flex flex-wrap gap-3">
+      <button type="button" onclick="generateAllPrompts()" class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition">
+        สร้าง Prompt
+      </button>
+      <button type="button" onclick="resetForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium px-5 py-3 rounded-xl transition">
+        ล้างฟอร์ม
+      </button>
+    </div>
+
+    <!-- ส่วนแสดงผลลัพธ์ 3 กล่อง -->
+    <section id="outputSection" class="card-box space-y-4">
+      <div>
+        <h2 class="text-lg font-bold text-slate-800">ข้อความเข้าสำหรับ NotebookLM</h2>
+        <p id="outputMetaText" class="text-xs text-slate-500 mt-0.5">กดปุ่ม "สร้าง Prompt" เพื่อสร้างข้อความทั้ง 3 ส่วน</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <!-- กล่องที่ 1 -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">1</span>
+              <h3 class="font-semibold text-sm text-slate-800">เอกสารแหล่งข้อมูล</h3>
+            </div>
+            <button type="button" onclick="copyText('prompt1', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+              คัดลอก
+            </button>
+          </div>
+          <textarea id="prompt1" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+        </div>
+
+        <!-- กล่องที่ 2 -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">2</span>
+              <h3 class="font-semibold text-sm text-slate-800">คำสั่งเนื้อหา (ในช่องแชท)</h3>
+            </div>
+            <button type="button" onclick="copyText('prompt2', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+              คัดลอก
+            </button>
+          </div>
+          <textarea id="prompt2" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+        </div>
+
+        <!-- กล่องที่ 3 -->
+        <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">3</span>
+              <h3 class="font-semibold text-sm text-slate-800">คำสั่งสร้างสไลด์</h3>
+            </div>
+            <button type="button" onclick="copyText('prompt3', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+              คัดลอก
+            </button>
+          </div>
+          <textarea id="prompt3" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- วิธีใช้ใน NotebookLM -->
+    <section class="card-box space-y-2">
+      <h2 class="text-base font-bold text-slate-800">วิธีใช้ใน NotebookLM</h2>
+      <ol class="list-decimal list-inside text-xs md:text-sm text-slate-600 space-y-1.5 leading-relaxed">
+        <li>เข้าสู่เว็บไซต์ <strong>notebooklm.google.com</strong> แล้วสร้างสมุดโน้ตใหม่ (Create new notebook)</li>
+        <li>กดเพิ่มแหล่งข้อมูล เลือก <strong>วางข้อความ (Copied text)</strong> แล้วนำข้อความจาก <strong>กล่องที่ 1 (เอกสารแหล่งข้อมูล)</strong> มาวาง</li>
+        <li>ในช่องแชทตรงกลาง ให้นำข้อความจาก <strong>กล่องที่ 2 (คำสั่งเนื้อหา)</strong> มาวางแล้วกดส่ง รอจน AI แต่งเนื้อเรื่องครบทุกหน้า</li>
+        <li>กดปุ่ม <strong>บันทึกเป็นโน้ต (Save to note)</strong> ใต้ข้อความที่ AI ตอบ จากนั้นคลิกจุดสามจุดบนโน้ตแล้วเลือก <strong>แปลงเป็นแหล่งข้อมูล (Convert to source)</strong></li>
+        <li>ไปที่แถบ <strong>Studio</strong> ด้านขวา เลือก <strong>Slide Deck (สไลด์)</strong> กดไอคอนรูปดินสอเพื่อปรับแต่ง แล้ววางข้อความจาก <strong>กล่องที่ 3 (คำสั่งสร้างสไลด์)</strong></li>
+        <li>กดสร้างและรอระบบประมวลผล เมื่อเสร็จสามารถดาวน์โหลดเป็นไฟล์ PDF หรือนำเสนอเป็นหนังสือนิทานได้ทันที</li>
+      </ol>
+    </section>
+
+    <footer class="text-center text-xs text-slate-400 pb-4">
+      เว็บแอปสร้าง Prompt นิทานฝึกอ่านภาษาไทย • พัฒนาและเผยแพร่ผ่าน GitHub Pages
+    </footer>
+  </div>
+
+  <script>
+    // คลังบัญชีคำพื้นฐาน ป.1 - ป.6
+    const WORD_BANKS = {
+      p1: ["กบ","กระจก","กระต่าย","กระเป๋า","กลับ","กางเกง","กาน้ำ","กิ่ง","กิน","กุ้ง","เก่ง","เก็บ","เกาะ","แกะ","แก้ว","ไก่","ขวด","ของ","ขาว","ข้าว","ขี่","ไข่","คน","ครู","ควาย","คอ","งู","เงา","จาน","จำ","จิงโจ้","ช้าง","เช้า","ช้อน","ซุก","ดอกไม้","ดาว","ดิน","ดีใจ","ดื่ม","ดู","เด็ก","เดิน","แดง","เต่า","ตรง","ต้นไม้","ตลาด","ตา","โต๊ะ","ถุง","ถนน","ทะเล","เทา","นก","นม","น้อง","นอน","น้ำ","นิทาน","นุ่ม","ไถ่","บัว","บ้าน","บิน","ใบไม้","ปลา","ปัก","ปาก","ป่า","ปู","เป็ด","ผลไม้","ผึ้ง","ฝน","ผ้า","ผัก","พี่","พ่อ","พระ","พัด","พา","ฟัน","ฟ้า","ไฟ","มด","มะม่วง","ม้า","มือ","แม่","แมว","ไม้","ยิ้ม","รถ","ร่ม","โรงเรียน","ลิง","ลูก","เล่น","เรือ","วัด","วัว","วิ่ง","สวน","สัตว์","สาหร่าย","เสือ","แสง","หนังสือ","หมอ","หมา","หมี","หมู","หลับ","หวาน","ห้อง","หัวเราะ","หู","เห็ด","ใหญ่","ใหม่","ไหว้","อาหาร","อิ่ม","แอบ"],
+      p2: ["กตัญญู","กระซิบ","กระโดด","กังวล","ก้าวหน้า","กำลังใจ","เกรงใจ","เกลือ","ขยัน","ขอบคุณ","แข่งขัน","ความคิด","ครอบครัว","คลอง","ความสุข","คุณค่า","จดหมาย","จราจร","จังหวะ","เฉลิมฉลอง","ช่วยเหลือ","ซื่อสัตย์","ญาติ","ดนตรี","ดวงจันทร์","ดูแล","ตักบาตร","ตั้งใจ","เตรียมตัว","ถนอม","ท้องฟ้า","ธรรมชาติ","นักกีฬา","นักเรียน","แนะนำ","บรรยากาศ","บริสุทธิ์","ประเพณี","ปลอดภัย","ฝีมือ","พยายาม","ภูมิใจ","มารยาท","เมตตา","ยินดี","ระมัดระวัง","รักษา","ร่าเริง","เรียนรู้","สะอาด","สามัคคี","สำรวจ","สิ่งแวดล้อม","สุภาพ","อดทน","อนุรักษ์","อธิบาย","เอื้อเฟื้อ"],
+      p3: ["กติกา","กระบวนการ","กิจกรรม","เกษตรกร","เกียรติยศ","ความรับผิดชอบ","คุณธรรม","จินตนาการ","ชุมชน","ดาราศาสตร์","ทรัพยากร","ทัศนศึกษา","เทคโนโลยี","นักวิทยาศาสตร์","นิทรรศการ","บรรพบุรุษ","โบราณสถาน","ปฏิบัติ","ประดิษฐ์","ประสบการณ์","ประโยชน์","ปัญญา","พัฒนา","พิพิธภัณฑ์","ภูมิปัญญา","มัคคุเทศก์","วัฒนธรรม","วิทยาศาสตร์","ศิลปะ","สติปัญญา","สหกรณ์","สาธารณะ","สิ่งประดิษฐ์","สุจริต","หัตถกรรม","แหล่งเรียนรู้","อุทยาน","เอกลักษณ์"],
+      p4: ["กตัญญูกตเวที","กระตือรือร้น","กลยุทธ์","การสื่อสาร","เกียรติประวัติ","คมนาคม","ความสามัคคี","จริยธรรม","จิตสาธารณะ","ชลประทาน","ฐานข้อมูล","ดุลยพินิจ","ตรรกะ","ทัศนคติ","นวัตกรรม","บุคลิกภาพ","ประวัติศาสตร์","ประสิทธิภาพ","ปรัชญา","พหุวัฒนธรรม","ภูมิศาสตร์","มรดกโลก","ระบบนิเวศ","วิสัยทัศน์","เศรษฐกิจพอเพียง","สถาปัตยกรรม","สันติภาพ","สุนทรียภาพ","อารยธรรม","อุดมการณ์"],
+      p5: ["กระบวนทัศน์","การพัฒนาที่ยั่งยืน","จิตอาสา","ดัชนีชี้วัด","ทรัพยากรธรรมชาติ","ธรรมาภิบาล","นโยบายสาธารณะ","บูรณาการ","ปฏิรูป","ประชาธิปไตย","ผลสัมฤทธิ์","พลังงานทดแทน","พหุภาคี","ภูมิคุ้มกัน","มาตรฐานสากล","ยุทธศาสตร์","วรรณกรรม","วิเคราะห์","วิจารณญาณ","ศักยภาพ","สมดุล","สัมพันธภาพ","สุนทรพจน์","อัตลักษณ์","อิทธิพล","อุปสรรค","เอกราช"],
+      p6: ["กลไก","การเปลี่ยนแปลงสภาพภูมิอากาศ","กิตติมศักดิ์","โครงสร้างพื้นฐาน","เจตนารมณ์","ดุลยภาพ","ตราสัญลักษณ์","ทักษะชีวิต","นวัตกร","บริบท","ปณิธาน","ประสิทธิผล","ภูมิปัญญาท้องถิ่น","มโนธรรม","ยุติธรรม","รากฐาน","วิกฤตการณ์","วิวัฒนาการ","สมรรถนะ","สรรพสิ่ง","สัมมาคารวะ","สารสนเทศ","เสถียรภาพ","อธิปไตย","อนุสรณ์สถาน","อัจฉริยภาพ","เอกภาพ"]
+    };
+
+    const ART_DESCRIPTIONS = {
+      "การ์ตูนน่ารัก (Cute Children's Book Illustration)": "ภาพที่เป็นมิตรอ่านง่ายเหมาะสำหรับเด็กเล็ก ลายเส้นสะอาด สีสันสดใส",
+      "อนิเมะญี่ปุ่นสดใส (Bright Japanese Anime Style)": "ลายเส้นอนิเมะญี่ปุ่น แสงเงาสวยงาม ดวงตากลมโตมีชีวิตชีวา",
+      "จิบิตัวเล็กน่ารัก (Chibi Cute Style)": "ตัวละครสัดส่วนหัวโตตัวเล็ก น่ารักสดใส เหมาะกับนิทานเด็ก",
+      "สตูดิโอ จิบลิ สีพาสเทลอบอุ่น (Studio Ghibli Inspired)": "ฉากธรรมชาติละเอียด ละมุนตา โทนสีอบอุ่นชวนฝัน",
+      "ดิสนีย์ 2D คลาสสิก (Classic 2D Disney Style)": "ตัวละครแสดงอารมณ์ชัดเจน ท่าทางมีชีวิตชีวาแบบแอนิเมชันคลาสสิก",
+      "พิกซาร์ / ดรีมเวิร์กส์ 3D นุ่มนวล (Pixar / DreamWorks 3D Style)": "ภาพสามมิติพื้นผิวนุ่มนวล แสงเงาสมจริงระดับภาพยนตร์แอนิเมชัน",
+      "มินิมอลการ์ตูน (Minimalist Cartoon)": "รูปทรงเรขาคณิตเรียบง่าย สบายตา ไม่ซับซ้อน",
+      "แฟลตดีไซน์ สีสันสดใส (Colorful Flat Design)": "ภาพกราฟิกสมัยใหม่ไร้เส้นขอบ สีตัดกันชัดเจน",
+      "เวกเตอร์อาร์ต คมชัด (Clean Vector Art)": "ภาพลายเส้นดิจิทัลคมชัด สีสันสดใสทันสมัย",
+      "อาร์ตทอย 3D (3D Vinyl Art Toy Style)": "ตัวละครคล้ายโมเดลฟิกเกอร์น่ารัก ผิวสัมผัสด้านละมุน",
+      "ดินน้ำมันปั้น 3D (3D Claymation Style)": "ภาพจำลองการปั้นดินน้ำมัน มีมิติและพื้นผิวสัมผัสงานฝีมือ",
+      "สีน้ำละมุนบนกระดาษ (Soft Watercolor Painting)": "ภาพวาดระบายสีน้ำอ่อนโยน เห็นพื้นผิวกระดาษวาดเขียน",
+      "สีชอล์กและดินสอสี (Crayon & Colored Pencil)": "ลายเส้นคล้ายเด็กวาดระบายสีชอล์ก อบอุ่นเป็นกันเอง",
+      "ศิลปะตัดกระดาษซ้อนมิติ (Layered Paper Cut Art)": "ภาพซ้อนชั้นกระดาษมีแสงเงาลึกตื้นสวยงาม"
+    };
+
+    let selectedWords = ["ตรง", "เทา", "ซุก", "ปัก", "ก๊อก", "นก", "ไถ่", "สาหร่าย"];
+
+    function renderSelectedWords() {
+      const box = document.getElementById("selectedWordsBox");
+      box.innerHTML = "";
+      selectedWords.forEach(word => {
+        const badge = document.createElement("span");
+        badge.className = "inline-flex items-center gap-1.5 bg-teal-700 text-white text-xs font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-teal-800";
+        badge.innerHTML = `${word} <span class="text-teal-200 font-bold">×</span>`;
+        badge.onclick = () => toggleWord(word);
+        box.appendChild(badge);
+      });
+      document.getElementById("selectedCountLabel").textContent = `เลือกแล้ว ${selectedWords.length} คำ`;
+      renderWordGrid();
+      updateSummaryText();
+    }
+
+    function renderWordGrid() {
+      const grade = document.getElementById("wordBankGrade").value;
+      const list = WORD_BANKS[grade] || [];
+      const grid = document.getElementById("wordBankGrid");
+      grid.innerHTML = "";
+      list.forEach(word => {
+        const isSelected = selectedWords.includes(word);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = word;
+        btn.className = isSelected
+          ? "word-chip px-2.5 py-1 rounded-md text-xs font-medium bg-amber-100 text-amber-900 border border-amber-400"
+          : "word-chip px-2.5 py-1 rounded-md text-xs bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100";
+        btn.onclick = () => toggleWord(word);
+        grid.appendChild(btn);
+      });
+      const gradeLabel = document.getElementById("wordBankGrade").selectedOptions[0].text;
+      document.getElementById("bankInfoText").textContent = `${gradeLabel} (แสดง ${list.length} คำตัวอย่าง) คลิกคำเพื่อเลือก หรือคลิกซ้ำเพื่อเอาออก`;
+    }
+
+    function toggleWord(word) {
+      if (selectedWords.includes(word)) {
+        selectedWords = selectedWords.filter(w => w !== word);
+      } else {
+        selectedWords.push(word);
+      }
+      renderSelectedWords();
+    }
+
+    function clearSelectedWords() {
+      selectedWords = [];
+      renderSelectedWords();
+    }
+
+    function randomWordsFromBank() {
+      const grade = document.getElementById("wordBankGrade").value;
+      const list = [...(WORD_BANKS[grade] || [])];
+      for (let i = list.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [list[i], list[j]] = [list[j], list[i]];
+      }
+      selectedWords = list.slice(0, 8);
+      renderSelectedWords();
+    }
+
+    function addCustomWord() {
+      const input = document.getElementById("customWordInput");
+      const raw = input.value.trim();
+      if (!raw) return;
+      raw.split(/[\s,]+/).forEach(w => {
+        if (w && !selectedWords.includes(w)) selectedWords.push(w);
+      });
+      input.value = "";
+      renderSelectedWords();
+    }
+
+    function renderCharacterInputs() {
+      const mainCount = parseInt(document.getElementById("mainCharCount").value);
+      const subCount = parseInt(document.getElementById("subCharCount").value);
+      const container = document.getElementById("charactersContainer");
+      container.innerHTML = "";
+
+      const defaultMains = [
+        { name: "น้องข้าวหอม", gender: "หญิง", desc: "เด็กหญิงผมเปียสองข้าง ใส่เสื้อสีเหลือง ยิ้มแย้มแจ่มใส" },
+        { name: "น้องต้นกล้า", gender: "ชาย", desc: "เด็กชายตัวเล็ก ใส่หมวกแก๊ป ช่างสังเกตและรักการเรียนรู้" }
+      ];
+      const defaultSubs = [
+        { name: "ตาใจดี", gender: "ชาย", desc: "คุณตาผู้เมตตา ใจดีเอื้อเฟื้อ เป็นคนพายเรือเล่าเรื่องราวในชุมชน" },
+        { name: "ป้าสายบัว", gender: "หญิง", desc: "แม่ค้าใจดีประจำตลาดน้ำ ยิ้มแย้มและชอบแบ่งปันขนมไทย" }
+      ];
+
+      for (let i = 0; i < mainCount; i++) {
+        const def = defaultMains[i] || { name: "", gender: "หญิง", desc: "" };
+        container.innerHTML += `
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวละครหลัก ${i + 1} ชื่อ</label>
+                <input type="text" class="input-field main-char-name" value="${def.name}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">เพศ</label>
+                <select class="input-field main-char-gender">
+                  <option value="หญิง" ${def.gender === "หญิง" ? "selected" : ""}>หญิง</option>
+                  <option value="ชาย" ${def.gender === "ชาย" ? "selected" : ""}>ชาย</option>
+                  <option value="ไม่ระบุ">ไม่ระบุ</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ลักษณะตัวละคร</label>
+              <input type="text" class="input-field main-char-desc" value="${def.desc}" />
+            </div>
+          </div>`;
+      }
+
+      for (let i = 0; i < subCount; i++) {
+        const def = defaultSubs[i] || { name: "", gender: "ชาย", desc: "" };
+        container.innerHTML += `
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวละครรอง ${i + 1} ชื่อ</label>
+                <input type="text" class="input-field sub-char-name" value="${def.name}" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">เพศ</label>
+                <select class="input-field sub-char-gender">
+                  <option value="ชาย" ${def.gender === "ชาย" ? "selected" : ""}>ชาย</option>
+                  <option value="หญิง" ${def.gender === "หญิง" ? "selected" : ""}>หญิง</option>
+                  <option value="ไม่ระบุ">ไม่ระบุ</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">ลักษณะหรือบทบาท</label>
+              <input type="text" class="input-field sub-char-desc" value="${def.desc}" />
+            </div>
+          </div>`;
+      }
+    }
+
+    function updateArtPreview() {
+      const sel = document.getElementById("artStyleSelect");
+      const label = sel.selectedOptions[0].text;
+      document.getElementById("artPreviewTitle").textContent = `ตัวอย่างสไตล์: ${label}`;
+      document.getElementById("artPreviewDesc").textContent = ART_DESCRIPTIONS[sel.value] || "สไตล์ภาพประกอบสวยงามคมชัดเหมาะสมกับเนื้อเรื่อง";
+    }
+
+    function updateSummaryText() {
+      const storyPages = parseInt(document.getElementById("pageCount").value);
+      const exCount = document.querySelectorAll('input[name="exerciseType"]:checked').length;
+      const vocabPage = storyPages + 1;
+      const exStart = vocabPage + 1;
+      const exEnd = vocabPage + exCount;
+      const teamPage = exEnd + 1;
+      const exText = exCount > 0 ? ` • แบบฝึกหัดหน้า ${exStart}${exCount > 1 ? "-" + exEnd : ""} (${exCount} แบบฝึกหัด)` : "";
+      document.getElementById("structureSummary").textContent =
+        `เล่มนี้จะมี: เนื้อเรื่องหน้า 1-${storyPages} • บัญชีคำศัพท์หน้า ${vocabPage}${exText} • หน้าคณะผู้จัดทำหน้า ${teamPage} (คำนำหน้า 1, สารบัญหน้า 2, คำแนะนำหน้า 3)`;
+    }
+
+    function addAdvisor(val = "") {
+      const list = document.getElementById("advisorsList");
+      const row = document.createElement("div");
+      row.className = "flex gap-2";
+      row.innerHTML = `
+        <input type="text" class="input-field advisor-input" placeholder="ชื่อ นามสกุล ตำแหน่ง" value="${val}" />
+        <button type="button" onclick="this.parentElement.remove()" class="px-3 text-rose-500 hover:bg-rose-50 rounded-lg border border-slate-200">×</button>`;
+      list.appendChild(row);
+    }
+
+    function addAuthor(name = "", school = "") {
+      const list = document.getElementById("authorsList");
+      const row = document.createElement("div");
+      row.className = "grid grid-cols-1 md:grid-cols-12 gap-2";
+      row.innerHTML = `
+        <input type="text" class="input-field md:col-span-6 author-name" placeholder="ชื่อ นามสกุล ผู้แต่ง" value="${name}" />
+        <input type="text" class="input-field md:col-span-5 author-school" placeholder="ชื่อโรงเรียน / หน่วยงาน" value="${school}" />
+        <button type="button" onclick="this.parentElement.remove()" class="md:col-span-1 text-xs text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200 py-2">ลบ</button>`;
+      list.appendChild(row);
+    }
+
+    function generateAllPrompts() {
+      const title = document.getElementById("storyTitle").value.trim() || "เรื่องราวแสนสนุกในบ้านเกิด";
+      const series = document.getElementById("bookSeries").value || "หนังสือส่งเสริมการอ่าน";
+      const bookNo = document.getElementById("bookNumber").value.trim() || "1";
+      const grade = document.getElementById("gradeLevel").value;
+      const storyPages = parseInt(document.getElementById("pageCount").value);
+      const location = document.getElementById("mainLocation").value.trim();
+      const landmarks = document.getElementById("landmarks").value.trim();
+      const moral = document.getElementById("moralLesson").value.trim();
+      const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
+      const artStyle = document.getElementById("artStyleSelect").value;
+      const customArt = document.getElementById("customArtNote").value.trim();
+      const exercises = Array.from(document.querySelectorAll('input[name="exerciseType"]:checked')).map(el => el.value);
+
+      // เก็บข้อมูลตัวละคร
+      const mainNames = document.querySelectorAll(".main-char-name");
+      const mainGenders = document.querySelectorAll(".main-char-gender");
+      const mainDescs = document.querySelectorAll(".main-char-desc");
+      let charText = "";
+      mainNames.forEach((el, i) => {
+        if (el.value.trim()) charText += `- ตัวละครหลัก: ${el.value.trim()} (เพศ${mainGenders[i].value}) ลักษณะ: ${mainDescs[i].value.trim()}\n`;
+      });
+
+      const subNames = document.querySelectorAll(".sub-char-name");
+      const subGenders = document.querySelectorAll(".sub-char-gender");
+      const subDescs = document.querySelectorAll(".sub-char-desc");
+      subNames.forEach((el, i) => {
+        if (el.value.trim()) charText += `- ตัวละครรอง: ${el.value.trim()} (เพศ${subGenders[i].value}) บทบาท: ${subDescs[i].value.trim()}\n`;
+      });
+
+      // คณะผู้จัดทำ
+      const advisors = Array.from(document.querySelectorAll(".advisor-input")).map(i => i.value.trim()).filter(Boolean);
+      const reviews = document.getElementById("reviewCommittee").value.trim();
+      const academics = document.getElementById("academicCommittee").value.trim();
+      const authorNames = document.querySelectorAll(".author-name");
+      const authorSchools = document.querySelectorAll(".author-school");
+      let authorsText = [];
+      authorNames.forEach((el, i) => {
+        if (el.value.trim()) authorsText.push(`${el.value.trim()} (${authorSchools[i].value.trim() || "ไม่ระบุโรงเรียน"})`);
+      });
+
+      const totalPages = storyPages + 1 + exercises.length + 1;
+      const wordsStr = selectedWords.join(", ");
+
+      // กล่องที่ 1: เอกสารแหล่งข้อมูล
+      const p1 = `เอกสารข้อมูลหลักสำหรับจัดทำหนังสือส่งเสริมการอ่านชุด "${series}" เล่มที่ ${bookNo}
+ชื่อเรื่อง: "${title}"
+ระดับชั้นเป้าหมาย: ${grade}
+จำนวนหน้าเนื้อเรื่อง: ${storyPages} หน้า (รวมส่วนท้ายเล่มเป็น ${totalPages} หน้า)
+
+1. ข้อมูลภูมิหลังและสถานที่
+- สถานที่หลัก: ${location}
+- สถานที่สำคัญที่ต้องปรากฏในเรื่อง: ${landmarks}
+- ข้อคิดหลักของเรื่อง: ${moral}
+
+2. ตัวละครในเรื่อง
+${charText.trim()}
+
+3. บัญชีคำพื้นฐานที่บังคับใช้ในเนื้อเรื่อง (${selectedWords.length} คำ)
+${wordsStr}
+
+4. รูปแบบศิลปะและภาพประกอบ
+- สไตล์หลัก: ${artStyle}
+${customArt ? `- รายละเอียดเพิ่มเติม: ${customArt}` : ""}
+- ระดับภาษา: ${difficulty}
+
+5. รูปแบบแบบฝึกหัดท้ายเล่ม
+${exercises.length > 0 ? exercises.map((e, i) => `${i + 1}. ${e}`).join("\n") : "- ไม่มีแบบฝึกหัด"}
+
+6. ข้อมูลคณะผู้จัดทำ
+- ผู้แต่ง: ${authorsText.length > 0 ? authorsText.join(", ") : "คณะครูผู้จัดทำ"}
+${advisors.length > 0 ? "- คณะที่ปรึกษา: " + advisors.join(", ") : ""}
+${reviews ? "- คณะกรรมการพิจารณา: " + reviews.replace(/\n/g, ", ") : ""}
+${academics ? "- คณะกรรมการวิชาการ: " + academics.replace(/\n/g, ", ") : ""}`;
+
+      // กล่องที่ 2: คำสั่งเนื้อหาพร้อม (เน้นในช่องแชท)
+      const p2 = `จากเอกสารแหล่งข้อมูลที่แนบไว้ ช่วยแต่งเนื้อหาหนังสือส่งเสริมการอ่านภาษาไทยสำหรับนักเรียน${grade} เรื่อง "${title}" ให้สมบูรณ์ครบทุกหน้า ตามโครงสร้างดังนี้:
+
+1. ส่วนหน้าปกและส่วนนำ:
+   - หน้าปก: ระบุชื่อชุด "${series}" เล่มที่ ${bookNo} ชื่อเรื่อง "${title}" และคำบรรยายภาพปก
+   - หน้าคำนำ สารบัญ และคำแนะนำการใช้หนังสือสำหรับครูและนักเรียน
+
+2. ส่วนเนื้อเรื่อง (หน้า 1 ถึงหน้า ${storyPages}):
+   - แบ่งเนื้อหาออกเป็น ${storyPages} หน้าอย่างชัดเจน ดำเนินเรื่องสนุกสนาน เชื่อมโยงสถานที่ "${landmarks}" และสอดแทรกข้อคิด "${moral}"
+   - ใช้ระดับภาษา: ${difficulty}
+   - บังคับนำคำพื้นฐานทั้ง ${selectedWords.length} คำ (${wordsStr}) มาใช้ในเนื้อเรื่องให้ครบถ้วน และทำตัวหนา **คำพื้นฐาน** ทุกคำที่ปรากฏ
+   - ในแต่ละหน้า ให้ระบุ "ข้อความเนื้อเรื่อง" แยกกับ "คำบรรยายฉากและท่าทางตัวละครสำหรับวาดภาพประกอบ"
+
+3. ส่วนท้ายเล่ม:
+   - หน้า ${storyPages + 1}: รวบรวม "บัญชีคำพื้นฐานประจำเล่ม" ทั้ง ${selectedWords.length} คำ พร้อมคำอ่านหรือความหมายสั้นๆ
+   ${exercises.length > 0 ? `- หน้า ${storyPages + 2} ถึง ${storyPages + 1 + exercises.length}: สร้างแบบฝึกหัดท้ายเรื่อง ได้แก่ ${exercises.join(" และ ")} พร้อมคำชี้แจงที่เด็กอ่านเข้าใจง่าย` : ""}
+   - หน้าสุดท้าย: หน้าคณะผู้จัดทำตามข้อมูลในเอกสารแหล่งข้อมูล`;
+
+      // กล่องที่ 3: คำสั่งสร้างสไลด์
+      const p3 = `สร้างสไลด์นำเสนอ (Slide Deck) รูปแบบหนังสือนิทานภาพฝึกอ่านภาษาไทยเรื่อง "${title}" สำหรับนักเรียน${grade} จำนวนรวมประมาณ ${totalPages + 2} สไลด์ โดยอ้างอิงเนื้อเรื่องและบทบรรยายภาพจากแหล่งข้อมูลทั้งหมด:
+
+- สไตล์ภาพประกอบทุกหน้า: ${artStyle} ${customArt ? "(" + customArt + ")" : ""} ควบคุมหน้าตาและชุดของตัวละคร (${charText.replace(/\n/g, " ")}) ให้เหมือนกันสม่ำเสมอทุกหน้า
+- การจัดวางหน้า (Layout): เน้นภาพประกอบเต็มตา สีสันสดใส มีพื้นที่ว่างสบายตาสำหรับวางข้อความภาษาไทยตัวใหญ่ อ่านง่าย เหมาะกับเด็กประถมศึกษา
+- โครงสร้างสไลด์: เริ่มจากหน้าปกสวยงาม -> คำนำ/คำแนะนำ -> เนื้อเรื่องหน้า 1-${storyPages} (หน้าละ 1 สไลด์) -> บัญชีคำพื้นฐาน -> แบบฝึกหัดท้ายเรื่อง -> หน้าคณะผู้จัดทำ
+- ข้อกำหนดสำคัญ: สะกดคำภาษาไทยให้ถูกต้องชัดเจน ห้ามตัดทอนคำพื้นฐานที่กำหนดไว้ในเนื้อเรื่อง`;
+
+      document.getElementById("prompt1").value = p1;
+      document.getElementById("prompt2").value = p2;
+      document.getElementById("prompt3").value = p3;
+      document.getElementById("outputMetaText").textContent =
+        `สร้างเสร็จแล้ว! พร้อมคัดลอกไปใช้งานใน NotebookLM (เนื้อเรื่อง ${storyPages} หน้า • คำพื้นฐาน ${selectedWords.length} คำ)`;
+    }
+
+    function copyText(elementId, btn) {
+      const textarea = document.getElementById(elementId);
+      if (!textarea.value) {
+        alert("กรุณากดปุ่ม 'สร้าง Prompt' ก่อนคัดลอกครับ");
+        return;
+      }
+      navigator.clipboard.writeText(textarea.value);
+      const original = btn.textContent;
+      btn.textContent = "คัดลอกแล้ว ✓";
+      btn.classList.add("bg-teal-700", "text-white");
+      setTimeout(() => {
+        btn.textContent = original;
+        btn.classList.remove("bg-teal-700", "text-white");
+      }, 1500);
+    }
+
+    function resetForm() {
+      if (!confirm("ต้องการล้างข้อมูลในฟอร์มทั้งหมดเพื่อเริ่มใหม่ใช่หรือไม่?")) return;
+      document.getElementById("storyTitle").value = "";
+      document.getElementById("mainLocation").value = "";
+      document.getElementById("landmarks").value = "";
+      document.getElementById("moralLesson").value = "";
+      document.getElementById("customArtNote").value = "";
+      clearSelectedWords();
+    }
+
+    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
+    renderSelectedWords();
+    renderCharacterInputs();
+    updateArtPreview();
+    addAdvisor("ผู้อำนวยการสถานศึกษา");
+    addAuthor("", "");
+    generateAllPrompts();
+  </script>
+</body>
+</html>
