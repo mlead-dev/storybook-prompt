@@ -3,320 +3,424 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>สร้าง Prompt นิทานฝึกอ่านภาษาไทย</title>
+  <title>สร้าง Prompt อินโฟกราฟิก A4 แนวตั้ง นำเสนองานวิจัยในชั้นเรียน (NotebookLM)</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: 'Prompt', sans-serif; background-color: #f8fafc; color: #1e293b; }
-    .card-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .input-field { width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; padding: 9px 12px; font-size: 14px; transition: border-color 0.2s; background: #fff; }
-    .input-field:focus { outline: none; border-color: #0d9488; box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.12); }
-    .word-chip { cursor: pointer; user-select: none; transition: all 0.15s; }
-    .word-chip:hover { transform: translateY(-1px); }
+    body { font-family: 'Prompt', sans-serif; background-color: #f1f5f9; color: #1e293b; }
+    .card-box { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 16px; padding: 24px; box-shadow: 0 1px 4px rgba(15, 23, 42, 0.05); }
+    .input-field { width: 100%; border: 1px solid #cbd5e1; border-radius: 10px; padding: 9px 12px; font-size: 14px; transition: all 0.2s; background: #ffffff; }
+    .input-field:focus { outline: none; border-color: #0f766e; box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.12); }
+    .section-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 32px; height: 28px; padding: 0 8px; border-radius: 8px; background: #0f766e; color: #ffffff; font-size: 12px; font-weight: 700; flex-shrink: 0; }
+    .chip-btn { cursor: pointer; user-select: none; transition: all 0.15s; border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 12px; padding: 5px 11px; border-radius: 999px; }
+    .chip-btn:hover { background: #e2e8f0; }
+    .chip-btn.active { background: #0f766e; color: #ffffff; border-color: #0f766e; font-weight: 500; }
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
   </style>
 </head>
 <body class="py-6 px-3 md:px-6">
-  <div class="max-w-5xl mx-auto space-y-6">
+  <div class="max-w-6xl mx-auto space-y-6">
 
     <!-- ส่วนหัวเว็บ -->
-    <header class="space-y-1">
-      <h1 class="text-2xl md:text-3xl font-bold text-slate-900">สร้าง Prompt นิทานฝึกอ่านภาษาไทย</h1>
-      <p class="text-sm text-slate-500">กรอกหรือเลือกข้อมูลที่ต้องการ กดปุ่มสร้าง แล้วคัดลอกข้อความไปวางใน NotebookLM เพื่อสร้างหนังสือนิทานภาพแบบสไลด์</p>
+    <header class="bg-gradient-to-r from-teal-800 via-teal-700 to-emerald-700 text-white rounded-2xl p-6 md:p-8 shadow-md">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div class="space-y-2">
+          <div class="inline-flex items-center gap-2 bg-white/15 backdrop-blur-sm px-3 py-1 rounded-full text-xs font-medium">
+            <span>อินโฟกราฟิก A4 แนวตั้ง (Portrait) • ครบโครงสร้าง 9 หัวข้อหลัก (7.1–7.7)</span>
+          </div>
+          <h1 class="text-2xl md:text-3xl font-bold tracking-tight">สร้าง Prompt อินโฟกราฟิก A4 แนวตั้ง นำเสนองานวิจัยในชั้นเรียน</h1>
+          <p class="text-sm text-teal-50/90 max-w-3xl">
+            กรอกข้อมูลงานวิจัยในชั้นเรียนตามโครงสร้าง 9 หัวข้อ เพื่อสร้างชุดคำสั่ง 3 ขั้นตอนสำหรับนำไปผลิตภาพอินโฟกราฟิกขนาด A4 แนวตั้งใน Google NotebookLM (Studio &gt; Infographic)
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" onclick="loadSampleData()" class="bg-white/15 hover:bg-white/25 text-white border border-white/30 text-xs md:text-sm font-medium px-4 py-2 rounded-xl transition">
+            โหลดตัวอย่างงานวิจัย
+          </button>
+          <button type="button" onclick="resetForm()" class="bg-white text-teal-800 hover:bg-teal-50 text-xs md:text-sm font-semibold px-4 py-2 rounded-xl transition">
+            ล้างฟอร์มเริ่มใหม่
+          </button>
+        </div>
+      </div>
+
+      <!-- แถบตรวจเช็กความครบถ้วนของโครงสร้าง 9 หัวข้อ -->
+      <div class="mt-5 pt-4 border-t border-white/20">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs">
+          <span class="font-medium text-teal-50">สถานะความครบถ้วนของโครงสร้างอินโฟกราฟิก (ข้อ 1–9)</span>
+          <span id="readinessScoreText" class="font-bold text-amber-200">ครบถ้วนแล้ว 0 / 7 หมวด</span>
+        </div>
+        <div id="rubricStatusBar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 text-xs"></div>
+      </div>
     </header>
 
-    <!-- ส่วนที่ 1: ข้อมูลที่ครูกำหนด -->
+    <!-- ผังจำลองโครงสร้างอินโฟกราฟิก A4 แนวตั้ง -->
+    <details class="card-box !p-4 bg-amber-50/70 border-amber-200">
+      <summary class="cursor-pointer font-semibold text-sm text-amber-900 flex items-center justify-between">
+        <span>ดูผังโครงสร้างอินโฟกราฟิก A4 แนวตั้ง (ข้อ 1–9) ที่ระบบจะสั่งให้ NotebookLM ออกแบบ</span>
+        <span class="text-xs font-normal text-amber-700 underline">คลิกเพื่อเปิด/ปิด</span>
+      </summary>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mt-4 text-xs text-slate-700">
+        <div class="bg-white p-3 rounded-xl border border-amber-200/70">
+          <p class="font-bold text-teal-800 mb-1">ส่วนบน (Header: ข้อ 1–4)</p>
+          <p>1. ชื่อผลงาน (เด่นชัดที่สุด)<br>2. ชื่อผู้เสนอผลงาน<br>3. โรงเรียน<br>4. สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2</p>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-amber-200/70">
+          <p class="font-bold text-teal-800 mb-1">ส่วนกลาง (Body: ข้อ 5–7)</p>
+          <p>5. ความสำคัญและปัญหาการวิจัย<br>6. วัตถุประสงค์การวิจัย<br>7. วิธีดำเนินการวิจัย (7.1 ประชากร/กลุ่มเป้าหมาย, 7.2 ตัวแปร, 7.3 เครื่องมือ, 7.4 คุณภาพเครื่องมือ, 7.5 วิธีดำเนินการ, 7.6 การวิเคราะห์ข้อมูล, 7.7 สถิติที่ใช้)</p>
+        </div>
+        <div class="bg-white p-3 rounded-xl border border-amber-200/70">
+          <p class="font-bold text-teal-800 mb-1">ส่วนล่าง (Highlight & Footer: ข้อ 8–9)</p>
+          <p>8. สรุปผลการวิจัย (เน้นกราฟเปรียบเทียบ Pre-Post และตัวเลข KPI ความก้าวหน้า + ผลเชิงคุณภาพ)<br>9. ข้อเสนอแนะการวิจัย (การนำไปใช้ และการวิจัยครั้งต่อไป)</p>
+        </div>
+      </div>
+    </details>
+
+    <!-- หมวดที่ 1: ข้อ 1–4 ข้อมูลส่วนหัวอินโฟกราฟิก -->
     <section class="card-box space-y-5">
-      <h2 class="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">ข้อมูลที่ครูกำหนด</h2>
-
-      <div class="bg-amber-50 border border-amber-200 text-amber-800 text-xs md:text-sm px-4 py-2.5 rounded-lg">
-        ข้อมูลที่ครูกำหนดในส่วนนี้ สามารถพิมพ์ทับได้เลย หรือกด <strong>"ล้างฟอร์ม"</strong> เพื่อเริ่มใหม่
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <span class="section-badge">1–4</span>
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">ข้อมูลส่วนหัวอินโฟกราฟิก (ข้อ 1–4)</h2>
+          <p class="text-xs text-slate-500">จะถูกจัดวางไว้บริเวณแถบหัวกระดาษด้านบนสุดของอินโฟกราฟิก A4 แนวตั้ง</p>
+        </div>
       </div>
 
-      <!-- ชื่อเรื่อง -->
       <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">
-          ชื่อเรื่อง <span class="text-xs font-normal text-slate-400">(แสดงในปุ่มหน้าปก เน้นใช้สั้นๆ ตั้งชื่อเอง)</span>
-        </label>
-        <input id="storyTitle" type="text" placeholder="ชื่อเรื่องของนิทาน เช่น เที่ยวตลาดน้ำบางปะอิน" class="input-field" />
-      </div>
-
-      <!-- ชุดหนังสือ / เล่มที่ -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">หนังสือส่งเสริมการอ่าน ชุด <span class="text-xs font-normal text-slate-400">(แสดงหน้าปก)</span></label>
-          <select id="bookSeries" class="input-field">
-            <option value="">ยังไม่ได้เลือก</option>
-            <option value="ชุมชน">ชุมชน</option>
-            <option value="สถานที่ท่องเที่ยว" selected>สถานที่ท่องเที่ยว</option>
-            <option value="ประวัติศาสตร์">ประวัติศาสตร์</option>
-            <option value="อาชีพ">อาชีพ</option>
-            <option value="ประเพณีไทย">ประเพณีไทย</option>
-            <option value="วิถีชีวิต">วิถีชีวิต</option>
-            <option value="สิ่งแวดล้อม">สิ่งแวดล้อม</option>
-            <option value="บุคคลสำคัญ">บุคคลสำคัญ</option>
-            <option value="วรรณคดีท้องถิ่น">วรรณคดีท้องถิ่น</option>
-            <option value="สัมพันธ์ชุมชน">สัมพันธ์ชุมชน</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">เล่มที่ <span class="text-xs font-normal text-slate-400">(ใส่ได้ตามชุดที่เลือก แก้ไขได้)</span></label>
-          <input id="bookNumber" type="text" value="3" class="input-field" />
-        </div>
-      </div>
-
-      <!-- ระดับชั้น / จำนวนหน้า -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">ระดับชั้น</label>
-          <select id="gradeLevel" onchange="updateSummaryText()" class="input-field">
-            <option value="ประถมศึกษาปีที่ 1" selected>ประถมศึกษาปีที่ 1</option>
-            <option value="ประถมศึกษาปีที่ 2">ประถมศึกษาปีที่ 2</option>
-            <option value="ประถมศึกษาปีที่ 3">ประถมศึกษาปีที่ 3</option>
-            <option value="ประถมศึกษาปีที่ 4">ประถมศึกษาปีที่ 4</option>
-            <option value="ประถมศึกษาปีที่ 5">ประถมศึกษาปีที่ 5</option>
-            <option value="ประถมศึกษาปีที่ 6">ประถมศึกษาปีที่ 6</option>
-          </select>
-        </div>
-        <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนหน้าเนื้อเรื่อง <span class="text-xs font-normal text-slate-400">(ไม่นับหน้าปก)</span></label>
-          <select id="pageCount" onchange="updateSummaryText()" class="input-field">
-            <option value="6">6 หน้า</option>
-            <option value="8" selected>8 หน้า</option>
-            <option value="10">10 หน้า</option>
-            <option value="12">12 หน้า</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- หัวข้อหรือสถานที่หลัก -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">หัวข้อหรือสถานที่หลัก <span class="text-rose-500">*</span></label>
-        <input id="mainLocation" type="text" value="อำเภอบางปะอิน จังหวัดพระนครศรีอยุธยา" class="input-field" />
-      </div>
-
-      <!-- คลังคำพื้นฐาน -->
-      <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
-        <label class="block text-sm font-medium text-slate-700">คำพื้นฐานที่ต้องการให้มีในนิทาน <span class="text-rose-500">*</span></label>
-
-        <!-- คำที่เลือกแล้ว -->
-        <div id="selectedWordsBox" class="flex flex-wrap gap-2 min-h-[38px] p-2 bg-white rounded-lg border border-slate-200"></div>
-
-        <div class="flex justify-between items-center text-xs text-slate-500">
-          <span id="selectedCountLabel">เลือกแล้ว 0 คำ</span>
-          <button type="button" onclick="clearSelectedWords()" class="text-rose-600 hover:underline font-medium">ล้างคำที่เลือก</button>
-        </div>
-
-        <!-- เลือกบัญชีคำ + สุ่มคำ -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
-          <select id="wordBankGrade" onchange="renderWordGrid()" class="input-field md:col-span-2">
-            <option value="p1">บัญชีคำ ป.1</option>
-            <option value="p2">บัญชีคำ ป.2</option>
-            <option value="p3">บัญชีคำ ป.3</option>
-            <option value="p4">บัญชีคำ ป.4</option>
-            <option value="p5">บัญชีคำ ป.5</option>
-            <option value="p6">บัญชีคำ ป.6</option>
-          </select>
-          <button type="button" onclick="randomWordsFromBank()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg px-3 py-2 text-sm font-medium transition">
-            สุ่มคำในบัญชี (8 คำ)
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+          <label class="block text-sm font-medium text-slate-700">1. ชื่อผลงาน <span class="text-rose-500">*</span></label>
+          <button type="button" onclick="autoComposeTitle()" class="text-xs text-teal-700 hover:text-teal-900 font-medium bg-teal-50 px-2.5 py-1 rounded-lg border border-teal-200 transition">
+            ช่วยสร้างชื่อผลงานจากตัวแปรอัตโนมัติ
           </button>
         </div>
-
-        <!-- พิมพ์เพิ่มคำเอง -->
-        <div class="flex gap-2">
-          <input id="customWordInput" type="text" placeholder="พิมพ์คำศัพท์ แล้วกดเพิ่ม หรือกด Enter" onkeydown="if(event.key==='Enter'){event.preventDefault();addCustomWord();}" class="input-field" />
-          <button type="button" onclick="addCustomWord()" class="bg-teal-600 hover:bg-teal-700 text-white rounded-lg px-4 py-2 text-sm font-medium whitespace-nowrap transition">
-            เพิ่มคำที่พิมพ์
-          </button>
-        </div>
-
-        <!-- ตารางคำศัพท์ให้คลิก -->
-        <div id="wordBankGrid" class="max-h-48 overflow-y-auto bg-white p-3 rounded-lg border border-slate-200 flex flex-wrap gap-1.5"></div>
-        <p id="bankInfoText" class="text-xs text-slate-400">คลิกคำเพื่อเลือก หรือคลิกซ้ำเพื่อเอาออก</p>
+        <input id="researchTitle" oninput="updateReadiness()" type="text" placeholder="เช่น การพัฒนาทักษะการอ่านจับใจความ กลุ่มสาระการเรียนรู้ภาษาไทย โดยใช้ชุดแบบฝึกทักษะร่วมกับแผนผังความคิด ของนักเรียนชั้นประถมศึกษาปีที่ 4" class="input-field" />
       </div>
 
-      <!-- สถานที่หรือสิ่งสำคัญ -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">สถานที่หรือสิ่งสำคัญที่ต้องการให้ปรากฏ</label>
-        <input id="landmarks" type="text" value="พระราชวังบางปะอิน แม่น้ำเจ้าพระยา ตลาดริมน้ำ" class="input-field" />
-      </div>
-
-      <!-- ตัวละครหลัก & ตัวละครรอง -->
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนตัวละครหลัก</label>
-          <select id="mainCharCount" onchange="renderCharacterInputs()" class="input-field">
-            <option value="1" selected>1 ตัว</option>
-            <option value="2">2 ตัว</option>
+          <label class="block text-sm font-medium text-slate-700 mb-1">2. ชื่อผู้เสนอผลงาน <span class="text-rose-500">*</span></label>
+          <input id="researcherName" oninput="updateReadiness()" type="text" placeholder="เช่น นางสาวสมใจ ใฝ่เรียนรู้ ตำแหน่ง ครู ชำนาญการ" class="input-field" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">3. โรงเรียน <span class="text-rose-500">*</span></label>
+          <input id="schoolName" oninput="updateReadiness()" type="text" placeholder="เช่น โรงเรียนวัดเจ้าเจ็ด" class="input-field" />
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div class="md:col-span-2">
+          <label class="block text-sm font-medium text-slate-700 mb-1">4. สังกัด / สำนักงานเขตพื้นที่การศึกษา <span class="text-rose-500">*</span></label>
+          <input id="agencyName" oninput="updateReadiness()" type="text" value="สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2" class="input-field font-medium text-teal-900" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">กลุ่มสาระการเรียนรู้</label>
+          <select id="subjectArea" class="input-field">
+            <option value="ภาษาไทย">ภาษาไทย</option>
+            <option value="คณิตศาสตร์">คณิตศาสตร์</option>
+            <option value="วิทยาศาสตร์และเทคโนโลยี">วิทยาศาสตร์และเทคโนโลยี</option>
+            <option value="สังคมศึกษา ศาสนา และวัฒนธรรม">สังคมศึกษา ศาสนา และวัฒนธรรม</option>
+            <option value="ภาษาต่างประเทศ (ภาษาอังกฤษ)">ภาษาต่างประเทศ (ภาษาอังกฤษ)</option>
+            <option value="สุขศึกษาและพลศึกษา">สุขศึกษาและพลศึกษา</option>
+            <option value="ศิลปะ">ศิลปะ</option>
+            <option value="การงานอาชีพ">การงานอาชีพ</option>
+            <option value="ปฐมวัย / กิจกรรมพัฒนาผู้เรียน">ปฐมวัย / กิจกรรมพัฒนาผู้เรียน</option>
           </select>
         </div>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">จำนวนตัวละครรอง</label>
-          <select id="subCharCount" onchange="renderCharacterInputs()" class="input-field">
-            <option value="0">0 ตัว</option>
-            <option value="1" selected>1 ตัว</option>
-            <option value="2">2 ตัว</option>
-          </select>
-        </div>
-      </div>
-
-      <div id="charactersContainer" class="space-y-4"></div>
-
-      <!-- ข้อคิด -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">ข้อคิดที่ต้องการสอดแทรก</label>
-        <input id="moralLesson" type="text" value="ความมีน้ำใจและความรักบ้านเกิด" class="input-field" />
-      </div>
-
-      <!-- ระดับความยากในการอ่าน -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-2">ระดับความยากในการอ่าน</label>
-        <div class="flex flex-wrap gap-6 text-sm">
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="difficulty" value="ง่ายมาก (ประโยคสั้นๆ 3-5 คำ เหมาะสำหรับผู้เริ่มต้นหัดอ่าน)" class="accent-teal-600 w-4 h-4" />
-            <span>ง่ายมาก</span>
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="difficulty" value="ง่าย (ประโยคกระชับ อ่านคล่อง เข้าใจง่าย เหมาะกับวัยประถม)" checked class="accent-teal-600 w-4 h-4" />
-            <span>ง่าย</span>
-          </label>
-          <label class="inline-flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="difficulty" value="ปานกลาง (มีคำขยายและบทสนทนาที่หลากหลายขึ้น)" class="accent-teal-600 w-4 h-4" />
-            <span>ปานกลาง</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- รูปแบบภาพประกอบ -->
-      <div class="space-y-3">
-        <label class="block text-sm font-medium text-slate-700">รูปแบบภาพประกอบ</label>
-        <select id="artStyleSelect" onchange="updateArtPreview()" class="input-field">
-          <option value="การ์ตูนน่ารัก (Cute Children's Book Illustration)" selected>การ์ตูนน่ารัก</option>
-          <optgroup label="สไตล์ญี่ปุ่น (Japanese Style)">
-            <option value="อนิเมะญี่ปุ่นสดใส (Bright Japanese Anime Style)">อนิเมะ (Anime)</option>
-            <option value="จิบิตัวเล็กน่ารัก (Chibi Cute Style)">จิบิ (Chibi)</option>
-            <option value="สตูดิโอ จิบลิ สีพาสเทลอบอุ่น (Studio Ghibli Inspired)">สตูดิโอ จิบลิ (Studio Ghibli)</option>
-          </optgroup>
-          <optgroup label="สไตล์ตะวันตก (Western Style)">
-            <option value="ดิสนีย์ 2D คลาสสิก (Classic 2D Disney Style)">ดิสนีย์ 2D (Classic 2D Disney)</option>
-            <option value="พิกซาร์ 3D นุ่มนวล (Pixar / DreamWorks 3D Style)">พิกซาร์ / ดรีมเวิร์กส์ 3D (Pixar 3D)</option>
-            <option value="มินิมอลการ์ตูน (Minimalist Cartoon)">มินิมอลการ์ตูน (Minimalist Cartoon)</option>
-          </optgroup>
-          <optgroup label="ศิลปะสมัยใหม่และดิจิทัล">
-            <option value="แฟลตดีไซน์ สีสันสดใส (Colorful Flat Design)">แฟลตดีไซน์ (Flat Design)</option>
-            <option value="เวกเตอร์อาร์ต คมชัด (Clean Vector Art)">เวกเตอร์อาร์ต (Vector Art)</option>
-            <option value="อาร์ตทอย 3D (3D Vinyl Art Toy Style)">อาร์ตทอย (Art Toy)</option>
-          </optgroup>
-          <optgroup label="งานฝีมือและพื้นผิววัสดุ (Handmade & Texture)">
-            <option value="ดินน้ำมันปั้น 3D (3D Claymation Style)">ดินน้ำมัน 3D (3D Clay)</option>
-            <option value="สีน้ำละมุนบนกระดาษ (Soft Watercolor Painting)">สีน้ำ (Watercolor)</option>
-            <option value="สีชอล์กและดินสอสี (Crayon & Colored Pencil)">สีชอล์ก / ดินสอสี (Crayon / Colored Pencil)</option>
-            <option value="ศิลปะตัดกระดาษซ้อนมิติ (Layered Paper Cut Art)">ตัดกระดาษ (Paper Cut)</option>
-          </optgroup>
-        </select>
-
-        <!-- กล่องตัวอย่างสไตล์ภาพ -->
-        <div class="flex items-center gap-4 bg-slate-50 border border-slate-200 rounded-xl p-4">
-          <div class="w-16 h-16 rounded-xl bg-amber-100 flex items-center justify-center text-3xl shrink-0">🎨</div>
-          <div>
-            <div id="artPreviewTitle" class="font-semibold text-slate-800 text-sm">ตัวอย่างสไตล์: การ์ตูนน่ารัก</div>
-            <div id="artPreviewDesc" class="text-xs text-slate-500 mt-0.5">ภาพที่เป็นมิตรอ่านง่ายเหมาะสำหรับเด็กเล็ก ลายเส้นสะอาด สีสันสดใส</div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ระดับชั้น / ปีการศึกษา</label>
+          <div class="grid grid-cols-2 gap-2">
+            <select id="gradeLevel" class="input-field !px-2">
+              <option value="อนุบาล 2–3">อ.2–3</option>
+              <option value="ประถมศึกษาปีที่ 1">ป.1</option>
+              <option value="ประถมศึกษาปีที่ 2">ป.2</option>
+              <option value="ประถมศึกษาปีที่ 3">ป.3</option>
+              <option value="ประถมศึกษาปีที่ 4" selected>ป.4</option>
+              <option value="ประถมศึกษาปีที่ 5">ป.5</option>
+              <option value="ประถมศึกษาปีที่ 6">ป.6</option>
+              <option value="มัธยมศึกษาปีที่ 1–3">ม.1–3</option>
+            </select>
+            <input id="academicYear" type="text" value="2568" placeholder="ปีการศึกษา" class="input-field !px-2 text-center" />
           </div>
         </div>
+      </div>
+    </section>
 
+    <!-- หมวดที่ 2: ข้อ 5–6 ความสำคัญของปัญหา และวัตถุประสงค์ -->
+    <section class="card-box space-y-5">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <span class="section-badge">5–6</span>
         <div>
-          <label class="block text-sm font-medium text-slate-700 mb-1">พิมพ์รูปแบบภาพเพิ่มเติม <span class="text-xs font-normal text-slate-400">(ไม่บังคับ)</span></label>
-          <input id="customArtNote" type="text" placeholder="เช่น โทนสีพาสเทล ลายเส้นคมชัด ตัวละครหัวโต บรรยากาศอบอุ่น" class="input-field" />
+          <h2 class="text-lg font-bold text-slate-800">5. ความสำคัญและปัญหาการวิจัย &amp; 6. วัตถุประสงค์การวิจัย</h2>
+          <p class="text-xs text-slate-500">สรุปสภาพปัญหาให้เห็นตัวเลขหรือหลักฐานชัดเจน เพื่อให้แสดงเป็นกล่องไฮไลต์ในอินโฟกราฟิกได้โดดเด่น</p>
         </div>
       </div>
 
-      <!-- รูปแบบแบบฝึกหัดท้ายเรื่อง -->
-      <div class="space-y-2 pt-2">
-        <label class="block text-sm font-medium text-slate-700">รูปแบบแบบฝึกหัดท้ายเรื่อง <span class="text-xs font-normal text-slate-400">(เลือกได้มากกว่า 1 แบบ ระบบสรุป 1 หน้าต่อแบบ)</span></label>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">5. ความสำคัญของตัวแปร/เรื่องที่พัฒนา <span class="text-rose-500">*</span></label>
+          <textarea id="problemImportance" oninput="updateReadiness()" rows="3" placeholder="เช่น ทักษะการอ่านจับใจความเป็นพื้นฐานสำคัญของการเรียนรู้ทุกกลุ่มสาระ" class="input-field"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">5. สภาพปัญหาและข้อมูลเชิงประจักษ์ที่พบในชั้นเรียน <span class="text-rose-500">*</span></label>
+          <textarea id="problemEvidence" oninput="updateReadiness()" rows="3" placeholder="เช่น จากการทดสอบก่อนเรียนพบว่านักเรียน 12 จาก 20 คน (ร้อยละ 60) ได้คะแนนต่ำกว่าเกณฑ์ร้อยละ 70" class="input-field"></textarea>
+        </div>
+      </div>
+
+      <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <label class="block text-sm font-medium text-slate-700">6. วัตถุประสงค์การวิจัย <span class="text-rose-500">*</span></label>
+          <button type="button" onclick="addObjective()" class="text-xs bg-teal-700 hover:bg-teal-800 text-white px-3 py-1.5 rounded-lg font-medium transition">
+            + เพิ่มวัตถุประสงค์
+          </button>
+        </div>
+        <div id="objectivesList" class="space-y-2"></div>
+        <div class="pt-1">
+          <span class="text-xs text-slate-500 block mb-1.5">คลิกเพิ่มตัวอย่างวัตถุประสงค์:</span>
+          <div class="flex flex-wrap gap-1.5">
+            <button type="button" onclick="addObjective('เพื่อเปรียบเทียบผลสัมฤทธิ์ทางการเรียนก่อนและหลังการใช้นวัตกรรม')" class="chip-btn">+ เปรียบเทียบก่อน-หลังเรียน</button>
+            <button type="button" onclick="addObjective('เพื่อพัฒนาทักษะผู้เรียนให้ผ่านเกณฑ์ร้อยละ 75 ขึ้นไป')" class="chip-btn">+ พัฒนาทักษะผ่านเกณฑ์</button>
+            <button type="button" onclick="addObjective('เพื่อศึกษาความพึงพอใจของนักเรียนที่มีต่อการจัดการเรียนรู้')" class="chip-btn">+ ศึกษาความพึงพอใจ</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หมวดที่ 3: ข้อ 7 วิธีดำเนินการวิจัย (7.1 - 7.7) -->
+    <section class="card-box space-y-5">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <span class="section-badge">7</span>
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">7. วิธีดำเนินการวิจัย (ข้อย่อย 7.1–7.7)</h2>
+          <p class="text-xs text-slate-500">กรอกข้อมูลครบทั้ง 7 ข้อย่อยเพื่อให้ NotebookLM จัดทำเป็นแผนภาพและกล่องสรุปอย่างเป็นระบบ</p>
+        </div>
+      </div>
+
+      <!-- 7.1 ประชากรและกลุ่มตัวอย่าง -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">7.1 ประชากร <span class="text-rose-500">*</span></label>
+          <input id="population" oninput="updateReadiness()" type="text" placeholder="เช่น นักเรียนชั้น ป.4 โรงเรียน... ภาคเรียนที่ 1 ปีการศึกษา 2568 จำนวน 20 คน" class="input-field" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">7.1 กลุ่มตัวอย่าง (หรือกลุ่มเป้าหมาย) <span class="text-rose-500">*</span></label>
+          <input id="sampleGroup" oninput="updateReadiness()" type="text" placeholder="เช่น นักเรียนชั้น ป.4 เลือกแบบเจาะจง จำนวน 12 คน ที่มีคะแนนต่ำกว่าเกณฑ์" class="input-field" />
+        </div>
+      </div>
+
+      <!-- 7.2 ตัวแปรที่ศึกษา -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-slate-700">7.2 ตัวแปรต้น (นวัตกรรม / วิธีการแก้ปัญหา) <span class="text-rose-500">*</span></label>
+          <input id="independentVar" oninput="updateReadiness()" type="text" placeholder="เช่น ชุดแบบฝึกทักษะร่วมกับแผนผังความคิด" class="input-field" />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="setField('independentVar','การจัดการเรียนรู้เชิงรุก (Active Learning) ร่วมกับแบบฝึกทักษะ')" class="chip-btn">Active Learning</button>
+            <button type="button" onclick="setField('independentVar','ชุดแบบฝึกทักษะร่วมกับเทคนิคแผนผังความคิด (Mind Mapping)')" class="chip-btn">Mind Mapping</button>
+            <button type="button" onclick="setField('independentVar','การจัดการเรียนรู้โดยใช้เกมเป็นฐาน (Game-Based Learning)')" class="chip-btn">Game-Based</button>
+            <button type="button" onclick="setField('independentVar','การจัดการเรียนรู้แบบสืบเสาะหาความรู้ (5E) ร่วมกับสื่อดิจิทัล')" class="chip-btn">สืบเสาะ 5E</button>
+            <button type="button" onclick="setField('independentVar','กระบวนการเรียนรู้ GPAS 5 Steps ร่วมกับแบบฝึกทักษะ')" class="chip-btn">GPAS 5 Steps</button>
+          </div>
+        </div>
+        <div class="space-y-2">
+          <label class="block text-sm font-medium text-slate-700">7.2 ตัวแปรตาม (ผลที่ต้องการพัฒนา) <span class="text-rose-500">*</span></label>
+          <input id="dependentVar" oninput="updateReadiness()" type="text" placeholder="เช่น ทักษะการอ่านจับใจความและความพึงพอใจของนักเรียน" class="input-field" />
+          <div class="flex flex-wrap gap-1.5 pt-1">
+            <button type="button" onclick="setField('dependentVar','ผลสัมฤทธิ์ทางการเรียนและความพึงพอใจของนักเรียน')" class="chip-btn">ผลสัมฤทธิ์ + พึงพอใจ</button>
+            <button type="button" onclick="setField('dependentVar','ทักษะการอ่านจับใจความภาษาไทย')" class="chip-btn">การอ่านจับใจความ</button>
+            <button type="button" onclick="setField('dependentVar','ทักษะการคิดวิเคราะห์และการแก้โจทย์ปัญหา')" class="chip-btn">การแก้โจทย์/คิดวิเคราะห์</button>
+            <button type="button" onclick="setField('dependentVar','ทักษะการสื่อสารภาษาอังกฤษ')" class="chip-btn">สื่อสารภาษาอังกฤษ</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7.3 เครื่องมือ -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">7.3 เครื่องมือที่ใช้ในการดำเนินงาน (นวัตกรรม) <span class="text-rose-500">*</span></label>
+          <textarea id="innovationTools" oninput="updateReadiness()" rows="3" placeholder="เช่น 1) แผนการจัดการเรียนรู้ 6 แผน 2) ชุดแบบฝึกทักษะ 4 ชุด" class="input-field"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">7.3 เครื่องมือที่ใช้ในการเก็บรวบรวมข้อมูล <span class="text-rose-500">*</span></label>
+          <textarea id="dataTools" oninput="updateReadiness()" rows="3" placeholder="เช่น 1) แบบทดสอบก่อน-หลังเรียน 20 ข้อ 2) แบบสังเกตพฤติกรรม 3) แบบสอบถามความพึงพอใจ" class="input-field"></textarea>
+        </div>
+      </div>
+
+      <!-- 7.4 การสร้างและหาคุณภาพเครื่องมือ -->
+      <div class="space-y-3 bg-teal-50/60 p-4 rounded-xl border border-teal-200">
+        <label class="block text-sm font-semibold text-teal-900">7.4 การสร้างและหาคุณภาพเครื่องมือ <span class="text-rose-500">*</span></label>
+        <div class="flex flex-wrap gap-2" id="qualityChipsContainer"></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">คุณภาพเครื่องมือดำเนินงาน (นวัตกรรม)</label>
+            <textarea id="qualityInnovation" oninput="updateReadiness()" rows="2" placeholder="เช่น ผู้เชี่ยวชาญ 3 ท่านตรวจความตรงเชิงเนื้อหา ได้ค่า IOC = 0.80–1.00 และทดลองใช้ปรับปรุง" class="input-field"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 mb-1">คุณภาพเครื่องมือเก็บรวบรวมข้อมูล</label>
+            <textarea id="qualityDataTools" oninput="updateReadiness()" rows="2" placeholder="เช่น ค่า IOC = 0.67–1.00, ความยากง่าย (p) = 0.42–0.74, อำนาจจำแนก (r) = 0.28–0.65, ความเชื่อมั่น KR-20 = 0.85" class="input-field"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- 7.5 วิธีดำเนินการ -->
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">7.5 วิธีดำเนินการ (ระบุเป็นขั้นตอนสั้นๆ 1–4 เพื่อให้สร้างแผนภาพ Timeline ได้สวย) <span class="text-rose-500">*</span></label>
+        <textarea id="researchProcedure" oninput="updateReadiness()" rows="3" placeholder="เช่น 1) ทดสอบก่อนเรียน (Pre-test) 2) จัดการเรียนรู้ด้วยนวัตกรรม 3 สัปดาห์ 3) ทดสอบหลังเรียน (Post-test) และประเมินความพึงพอใจ 4) วิเคราะห์ข้อมูลและสรุปผล" class="input-field"></textarea>
+      </div>
+
+      <!-- 7.6 การวิเคราะห์ข้อมูล และ 7.7 สถิติที่ใช้ -->
+      <div class="space-y-3 bg-slate-50 p-4 rounded-xl border border-slate-200">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">7.6 การวิเคราะห์ข้อมูล <span class="text-rose-500">*</span></label>
+          <input id="dataAnalysisDetail" oninput="updateReadiness()" type="text" placeholder="เช่น เปรียบเทียบคะแนนก่อน-หลังเรียน เทียบเกณฑ์ร้อยละ 75 วิเคราะห์ความพึงพอใจ และวิเคราะห์เนื้อหาจากบันทึกพฤติกรรม" class="input-field" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-2">7.7 สถิติที่ใช้ในการวิเคราะห์ข้อมูล (คลิกเลือกได้หลายรายการ) <span class="text-rose-500">*</span></label>
+          <div class="flex flex-wrap gap-2" id="statsChipsContainer"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- หมวดที่ 4: ข้อ 8–9 สรุปผลการวิจัย และข้อเสนอแนะ -->
+    <section class="card-box space-y-5">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <span class="section-badge">8–9</span>
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">8. สรุปผลการวิจัย &amp; 9. ข้อเสนอแนะการวิจัย</h2>
+          <p class="text-xs text-slate-500">กรอกตัวเลข Pre-test / Post-test ให้ชัดเจนเพื่อให้ NotebookLM วาดกราฟเปรียบเทียบและตัวเลขเด่นบนแผ่น A4 ได้แม่นยำ</p>
+        </div>
+      </div>
+
+      <!-- 8. สรุปผลการวิจัย -->
+      <div class="space-y-3 bg-emerald-50/50 p-4 rounded-xl border border-emerald-200">
+        <label class="block text-sm font-semibold text-emerald-900">8. สรุปผลการวิจัย (เชิงปริมาณสำหรับสร้างกราฟ &amp; ตัวเลข KPI) <span class="text-rose-500">*</span></label>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">คะแนนเต็ม</label>
+            <input id="fullScore" type="text" placeholder="เช่น 20 คะแนน" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ค่าเฉลี่ยก่อนเรียน (Pre-test)</label>
+            <input id="pretestMean" type="text" placeholder="เช่น 10.25 (51.25%)" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ค่าเฉลี่ยหลังเรียน (Post-test)</label>
+            <input id="posttestMean" type="text" placeholder="เช่น 17.50 (87.50%)" class="input-field" />
+          </div>
+          <div>
+            <label class="block text-xs text-slate-600 mb-1">ความก้าวหน้า / ค่าสถิติ / พึงพอใจ</label>
+            <input id="gainStat" type="text" placeholder="เช่น +36.25% (p < .01)" class="input-field" />
+          </div>
+        </div>
+        <textarea id="quantResult" oninput="updateReadiness()" rows="3" placeholder="สรุปผลเชิงปริมาณเรียงตามวัตถุประสงค์ เช่น หลังเรียนสูงกว่าก่อนเรียนอย่างมีนัยสำคัญ นักเรียนร้อยละ 100 ผ่านเกณฑ์ และมีความพึงพอใจระดับมากที่สุด (4.76)" class="input-field"></textarea>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-1">8. สรุปผลการวิจัย (เชิงคุณภาพ: พฤติกรรมและชิ้นงานผู้เรียน)</label>
+        <textarea id="qualResult" oninput="updateReadiness()" rows="2" placeholder="เช่น นักเรียนกระตือรือร้น กล้าแสดงออก สามารถสรุปแผนผังความคิดและปรับปรุงชิ้นงานด้วยตนเองได้อย่างเป็นระบบ" class="input-field"></textarea>
+      </div>
+
+      <!-- 9. ข้อเสนอแนะการวิจัย -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">9. ข้อเสนอแนะในการนำผลการวิจัยไปใช้ <span class="text-rose-500">*</span></label>
+          <textarea id="applySuggest" oninput="updateReadiness()" rows="3" placeholder="เช่น คัดเลือกบทอ่านที่ใกล้ตัวนักเรียนและเปิดโอกาสให้แลกเปลี่ยนแผนผังความคิดหน้าชั้นเรียน" class="input-field"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">9. ข้อเสนอแนะสำหรับการวิจัยครั้งต่อไป <span class="text-rose-500">*</span></label>
+          <textarea id="futureSuggest" oninput="updateReadiness()" rows="3" placeholder="เช่น พัฒนาต่อยอดเป็นสื่อดิจิทัลเชิงโต้ตอบ หรือขยายผลสู่ทักษะการเขียนสรุปความในระดับชั้นอื่น" class="input-field"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- หมวดที่ 5: ตั้งค่าการออกแบบอินโฟกราฟิก A4 แนวตั้ง -->
+    <section class="card-box space-y-4">
+      <div class="flex items-center gap-3 border-b border-slate-100 pb-3">
+        <span class="section-badge">A4</span>
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">ตั้งค่าการออกแบบอินโฟกราฟิกขนาด A4 แนวตั้ง (NotebookLM Studio)</h2>
+          <p class="text-xs text-slate-500">กำหนดผังการจัดวาง โทนสี และสไตล์ภาพ เพื่อให้พร้อมพิมพ์ขนาด A4 แนวตั้งหรือส่งนำเสนอออนไลน์ได้ทันที</p>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ผังการจัดวาง (A4 Portrait Layout)</label>
+          <select id="infoLayout" class="input-field">
+            <option value="ผังกริด 2 คอลัมน์แบบ Bento Box แบ่งกรอบหัวข้อ 1–9 ชัดเจน มีแถบหัวกระดาษด้านบน และโซนสรุปผลกราฟใหญ่ด้านล่าง" selected>2 คอลัมน์ Bento Grid (แนะนำ: อ่านง่าย ครบ 9 ข้อ)</option>
+            <option value="ผังไหลเรียงลำดับจากบนลงล่าง (Top-to-Bottom Flow) มีลูกศรเชื่อมขั้นตอนจากปัญหา -> วิธีวิจัย -> สรุปผล -> ข้อเสนอแนะ">เรียงลำดับบนลงล่าง (Flowchart Timeline)</option>
+            <option value="ผังโปสเตอร์วิชาการทางการ (Academic Research Poster) แบ่งกล่องหัวข้อมีแถบสีและหมายเลข 1–9 เด่นชัด">โปสเตอร์วิชาการทางการ (Academic Poster)</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ระดับความหนาแน่นข้อความ</label>
+          <select id="infoDensity" class="input-field">
+            <option value="สมดุลและกระชับ (Balanced) ใช้หัวข้อย่อยสั้นๆ 1–2 บรรทัดต่อข้อ อ่านง่ายสบายตาไม่รก" selected>สมดุล ครบทุกข้อ อ่านง่าย (แนะนำ)</option>
+            <option value="กระชับพิเศษ (Concise Visual-First) เน้นคำสำคัญ ตัวเลขใหญ่ และไอคอนภาพ">กระชับพิเศษ เน้นภาพและตัวเลข</option>
+            <option value="วิชาการครบถ้วน (Detailed) คงรายละเอียดและค่าสถิติทุกข้อย่อย 7.1–7.7 ชัดเจน">วิชาการละเอียด คงค่าสถิติครบ</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">สไตล์ภาพประกอบ</label>
+          <select id="infoStyle" class="input-field">
+            <option value="อินโฟกราฟิกทางการวิชาการสมัยใหม่ (Modern Clean Educational Infographic) ไอคอนเวกเตอร์คมชัด สะอาดตา น่าเชื่อถือ" selected>วิชาการสมัยใหม่ (แนะนำสำหรับส่งเขตพื้นที่ฯ)</option>
+            <option value="เวกเตอร์แฟลตเพื่อการศึกษา (Flat Vector Illustration) สีสันสดใส มีภาพประกอบนักเรียนและห้องเรียน">เวกเตอร์เพื่อการศึกษา สดใสน่ารัก</option>
+            <option value="มินิมอลคลีน (Clean Minimalist) พื้นหลังขาวสว่าง เส้นกรอบบางคมชัด ตัวอักษรอ่านง่าย">มินิมอลคลีน สบายตา ประหยัดหมึกพิมพ์</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1">ชุดโทนสีหลัก</label>
+          <select id="colorTheme" class="input-field">
+            <option value="สีเขียวมรกต-น้ำเงินกรมท่า บนพื้นขาวสะอาด (Teal & Navy on White)" selected>เขียวมรกต + กรมท่า (ทันสมัย)</option>
+            <option value="สีน้ำเงินเข้ม-ทอง บนพื้นขาวครีม (Royal Blue & Gold)">น้ำเงินเข้ม + ทอง (ทางการ สพฐ.)</option>
+            <option value="สีม่วงคราม-ฟ้าอ่อน บนพื้นขาว (Indigo & Sky Blue)">ม่วงคราม + ฟ้าอ่อน (นวัตกรรม)</option>
+            <option value="สีเขียวใบไม้-ส้มอำพัน บนพื้นขาวนวล (Emerald & Warm Amber)">เขียวธรรมชาติ + ส้มอำพัน (อบอุ่น)</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-sm font-medium text-slate-700 mb-2">องค์ประกอบกราฟิกที่ต้องการให้แสดงในแผ่น A4</label>
         <div class="flex flex-wrap gap-2">
           <label class="cursor-pointer">
-            <input type="checkbox" name="exerciseType" value="เติมคำให้ตรงกับภาพ" checked onchange="updateSummaryText()" class="peer hidden" />
-            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
-              ✓ เติมคำให้ตรงกับภาพ
-            </span>
+            <input type="checkbox" name="infoVisual" value="กราฟแท่งเปรียบเทียบคะแนนก่อนเรียน (Pre-test) และหลังเรียน (Post-test) ในหัวข้อ 8" checked class="peer hidden" />
+            <span class="inline-block px-3 py-1.5 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">✓ กราฟแท่งเปรียบเทียบ Pre–Post</span>
           </label>
           <label class="cursor-pointer">
-            <input type="checkbox" name="exerciseType" value="ดูภาพแล้วแต่งประโยค" checked onchange="updateSummaryText()" class="peer hidden" />
-            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
-              ✓ ดูภาพแล้วแต่งประโยค
-            </span>
+            <input type="checkbox" name="infoVisual" value="กล่องตัวเลข KPI ขนาดใหญ่ (Big Numbers) แสดงร้อยละความก้าวหน้าและระดับความพึงพอใจ" checked class="peer hidden" />
+            <span class="inline-block px-3 py-1.5 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">✓ กล่องตัวเลข KPI ความก้าวหน้า</span>
           </label>
           <label class="cursor-pointer">
-            <input type="checkbox" name="exerciseType" value="เรียงลำดับเหตุการณ์จากภาพ" onchange="updateSummaryText()" class="peer hidden" />
-            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
-              เรียงเรื่องจากภาพ
-            </span>
+            <input type="checkbox" name="infoVisual" value="แผนภาพลูกศรเชื่อม ตัวแปรต้น -> ตัวแปรตาม ในหัวข้อ 7.2" checked class="peer hidden" />
+            <span class="inline-block px-3 py-1.5 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">✓ แผนภาพตัวแปรต้น → ตัวแปรตาม</span>
           </label>
           <label class="cursor-pointer">
-            <input type="checkbox" name="exerciseType" value="แต่งประโยคจากคำพื้นฐานที่กำหนด" onchange="updateSummaryText()" class="peer hidden" />
-            <span class="inline-block px-3.5 py-2 rounded-lg text-sm border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">
-              แต่งประโยคจากคำที่กำหนด
-            </span>
+            <input type="checkbox" name="infoVisual" value="แผนภาพขั้นตอนแบบลูกศร (Step Flowchart) ในหัวข้อ 7.5 วิธีดำเนินการ" checked class="peer hidden" />
+            <span class="inline-block px-3 py-1.5 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">✓ แผนภาพขั้นตอนวิธีดำเนินการ 7.5</span>
+          </label>
+          <label class="cursor-pointer">
+            <input type="checkbox" name="infoVisual" value="ไอคอนเวกเตอร์สื่อความหมายประจำทุกหัวข้อ 1–9 และป้ายตัวเลขหัวข้อเด่นชัด" checked class="peer hidden" />
+            <span class="inline-block px-3 py-1.5 rounded-lg text-xs border border-slate-300 bg-white text-slate-700 peer-checked:bg-teal-700 peer-checked:text-white peer-checked:border-teal-700 transition">✓ ไอคอนประจำทุกหัวข้อ 1–9</span>
           </label>
         </div>
-        <p id="structureSummary" class="text-xs text-slate-500 pt-1"></p>
       </div>
     </section>
 
-    <!-- ส่วนที่ 2: หน้าคณะผู้จัดทำ -->
-    <section class="card-box space-y-4">
-      <div>
-        <h2 class="text-lg font-bold text-slate-800">หน้าคณะผู้จัดทำ</h2>
-        <p class="text-xs text-slate-500 mt-0.5">ข้อมูลส่วนนี้จะถูกนำไปใส่ในหน้าเกี่ยวกับคณะผู้จัดทำ พร้อมคำนำ (สามารถเว้นว่างหรือแก้ไขได้ตามต้องการ)</p>
-      </div>
-
-      <!-- คณะที่ปรึกษา -->
-      <div class="space-y-2">
-        <label class="block text-sm font-medium text-slate-700">คณะที่ปรึกษา <span class="text-xs font-normal text-slate-400">(แก้ไขและเพิ่มลดตามกำหนดได้)</span></label>
-        <div id="advisorsList" class="space-y-2"></div>
-        <button type="button" onclick="addAdvisor()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-          + เพิ่มที่ปรึกษา
-        </button>
-      </div>
-
-      <!-- คณะกรรมการพิจารณา -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">คณะกรรมการพิจารณาคัดหนังสือส่งเสริมการอ่าน <span class="text-xs font-normal text-slate-400">(บรรทัดละ 1 ชื่อ)</span></label>
-        <textarea id="reviewCommittee" rows="2" placeholder="ชื่อ นามสกุล ตำแหน่ง" class="input-field"></textarea>
-      </div>
-
-      <!-- คณะกรรมการวิชาการ -->
-      <div>
-        <label class="block text-sm font-medium text-slate-700 mb-1">คณะกรรมการวิชาการ <span class="text-xs font-normal text-slate-400">(บรรทัดละ 1 ชื่อ)</span></label>
-        <textarea id="academicCommittee" rows="2" placeholder="ชื่อ นามสกุล ตำแหน่ง" class="input-field"></textarea>
-      </div>
-
-      <!-- ผู้แต่ง -->
-      <div class="space-y-2">
-        <label class="block text-sm font-medium text-slate-700">ผู้แต่ง <span class="text-xs font-normal text-slate-400">(ใส่ชื่อและโรงเรียนของแต่ละคน)</span></label>
-        <div id="authorsList" class="space-y-2"></div>
-        <button type="button" onclick="addAuthor()" class="text-sm bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium transition">
-          + เพิ่มผู้แต่ง
-        </button>
-      </div>
-    </section>
-
-    <!-- ปุ่มสร้าง Prompt และ ล้างฟอร์ม -->
-    <div class="flex flex-wrap gap-3">
-      <button type="button" onclick="generateAllPrompts()" class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-6 py-3 rounded-xl shadow-sm transition">
-        สร้าง Prompt
+    <!-- ปุ่มกดสร้าง Prompt -->
+    <div class="flex flex-wrap items-center gap-3">
+      <button type="button" onclick="generateAllPrompts()" class="bg-teal-700 hover:bg-teal-800 text-white font-semibold px-7 py-3.5 rounded-xl shadow-md transition text-sm md:text-base">
+        สร้างชุด Prompt อินโฟกราฟิก A4 แนวตั้งสำหรับ NotebookLM
       </button>
-      <button type="button" onclick="resetForm()" class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-medium px-5 py-3 rounded-xl transition">
-        ล้างฟอร์ม
+      <button type="button" onclick="scrollToOutput()" class="bg-white hover:bg-slate-50 text-teal-800 border border-teal-300 font-medium px-5 py-3.5 rounded-xl transition text-sm">
+        เลื่อนลงไปดูผลลัพธ์ ↓
       </button>
     </div>
 
-    <!-- ส่วนแสดงผลลัพธ์ 3 กล่อง -->
-    <section id="outputSection" class="card-box space-y-4">
-      <div>
-        <h2 class="text-lg font-bold text-slate-800">ข้อความเข้าสำหรับ NotebookLM</h2>
-        <p id="outputMetaText" class="text-xs text-slate-500 mt-0.5">กดปุ่ม "สร้าง Prompt" เพื่อสร้างข้อความทั้ง 3 ส่วน</p>
+    <!-- ส่วนผลลัพธ์ 3 กล่องสำหรับ NotebookLM -->
+    <section id="outputSection" class="card-box space-y-5">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-2 border-b border-slate-100 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-800">ชุดข้อความ Prompt สำหรับสร้างอินโฟกราฟิก A4 แนวตั้งใน Google NotebookLM</h2>
+          <p id="outputMetaText" class="text-xs text-slate-500 mt-0.5">คัดลอกทีละกล่องไปใช้งานตามลำดับใน NotebookLM</p>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -324,412 +428,513 @@
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">1</span>
-              <h3 class="font-semibold text-sm text-slate-800">เอกสารแหล่งข้อมูล</h3>
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+              <div>
+                <h3 class="font-semibold text-sm text-slate-800">แหล่งข้อมูลงานวิจัย (ข้อ 1–9)</h3>
+                <p class="text-[11px] text-slate-500">วางใน Sources &gt; Copied text</p>
+              </div>
             </div>
-            <button type="button" onclick="copyText('prompt1', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+            <button type="button" onclick="copyText('prompt1', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 px-3 py-1.5 rounded-lg font-medium transition shrink-0">
               คัดลอก
             </button>
           </div>
-          <textarea id="prompt1" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+          <textarea id="prompt1" rows="16" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
         </div>
 
         <!-- กล่องที่ 2 -->
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">2</span>
-              <h3 class="font-semibold text-sm text-slate-800">คำสั่งเนื้อหา (ในช่องแชท)</h3>
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center shrink-0">2</span>
+              <div>
+                <h3 class="font-semibold text-sm text-slate-800">คำสั่งย่อยเนื้อหาลงแผ่น A4 แนวตั้ง</h3>
+                <p class="text-[11px] text-slate-500">วางในแชท &gt; Save to note &gt; Convert to source</p>
+              </div>
             </div>
-            <button type="button" onclick="copyText('prompt2', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+            <button type="button" onclick="copyText('prompt2', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 px-3 py-1.5 rounded-lg font-medium transition shrink-0">
               คัดลอก
             </button>
           </div>
-          <textarea id="prompt2" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+          <textarea id="prompt2" rows="16" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
         </div>
 
         <!-- กล่องที่ 3 -->
         <div class="border border-slate-200 rounded-xl p-4 bg-slate-50 flex flex-col justify-between space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2">
-              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center">3</span>
-              <h3 class="font-semibold text-sm text-slate-800">คำสั่งสร้างสไลด์</h3>
+              <span class="w-6 h-6 rounded-full bg-teal-700 text-white text-xs font-bold flex items-center justify-center shrink-0">3</span>
+              <div>
+                <h3 class="font-semibold text-sm text-slate-800">คำสั่งสร้างอินโฟกราฟิก A4 แนวตั้ง</h3>
+                <p class="text-[11px] text-slate-500">วางใน Studio &gt; Infographic (รูปดินสอ)</p>
+              </div>
             </div>
-            <button type="button" onclick="copyText('prompt3', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-200 px-2.5 py-1 rounded-lg font-medium transition">
+            <button type="button" onclick="copyText('prompt3', this)" class="text-xs bg-white hover:bg-teal-50 text-teal-700 border border-teal-300 px-3 py-1.5 rounded-lg font-medium transition shrink-0">
               คัดลอก
             </button>
           </div>
-          <textarea id="prompt3" rows="12" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
+          <textarea id="prompt3" rows="16" readonly class="w-full bg-white border border-slate-200 rounded-lg p-3 text-xs leading-relaxed text-slate-700"></textarea>
         </div>
       </div>
     </section>
 
-    <!-- วิธีใช้ใน NotebookLM -->
-    <section class="card-box space-y-2">
-      <h2 class="text-base font-bold text-slate-800">วิธีใช้ใน NotebookLM</h2>
-      <ol class="list-decimal list-inside text-xs md:text-sm text-slate-600 space-y-1.5 leading-relaxed">
-        <li>เข้าสู่เว็บไซต์ <strong>notebooklm.google.com</strong> แล้วสร้างสมุดโน้ตใหม่ (Create new notebook)</li>
-        <li>กดเพิ่มแหล่งข้อมูล เลือก <strong>วางข้อความ (Copied text)</strong> แล้วนำข้อความจาก <strong>กล่องที่ 1 (เอกสารแหล่งข้อมูล)</strong> มาวาง</li>
-        <li>ในช่องแชทตรงกลาง ให้นำข้อความจาก <strong>กล่องที่ 2 (คำสั่งเนื้อหา)</strong> มาวางแล้วกดส่ง รอจน AI แต่งเนื้อเรื่องครบทุกหน้า</li>
-        <li>กดปุ่ม <strong>บันทึกเป็นโน้ต (Save to note)</strong> ใต้ข้อความที่ AI ตอบ จากนั้นคลิกจุดสามจุดบนโน้ตแล้วเลือก <strong>แปลงเป็นแหล่งข้อมูล (Convert to source)</strong></li>
-        <li>ไปที่แถบ <strong>Studio</strong> ด้านขวา เลือก <strong>Slide Deck (สไลด์)</strong> กดไอคอนรูปดินสอเพื่อปรับแต่ง แล้ววางข้อความจาก <strong>กล่องที่ 3 (คำสั่งสร้างสไลด์)</strong></li>
-        <li>กดสร้างและรอระบบประมวลผล เมื่อเสร็จสามารถดาวน์โหลดเป็นไฟล์ PDF หรือนำเสนอเป็นหนังสือนิทานได้ทันที</li>
+    <!-- คู่มือการใช้งานใน NotebookLM -->
+    <section class="card-box space-y-3">
+      <h2 class="text-base font-bold text-slate-800">ขั้นตอนการสร้างอินโฟกราฟิกขนาด A4 แนวตั้งใน Google NotebookLM</h2>
+      <ol class="list-decimal list-inside text-xs md:text-sm text-slate-600 space-y-2 leading-relaxed">
+        <li>เปิดเว็บไซต์ <strong>notebooklm.google.com</strong> แล้วสร้างสมุดโน้ตใหม่ (Create new notebook)</li>
+        <li>กดเพิ่มแหล่งข้อมูล (Add sources) เลือก <strong>วางข้อความ (Copied text)</strong> แล้วคัดลอกข้อความจาก <strong>กล่องที่ 1</strong> ไปวาง</li>
+        <li>ในช่องแชทตรงกลาง คัดลอกข้อความจาก <strong>กล่องที่ 2</strong> ไปวางแล้วกดส่ง เพื่อให้ AI ย่อยเนื้อหาข้อ 1–9 ให้กระชับพอดีสำหรับแผ่นกระดาษ A4 แนวตั้ง 1 หน้า</li>
+        <li>กดปุ่ม <strong>บันทึกเป็นโน้ต (Save to note)</strong> ใต้คำตอบของ AI จากนั้นกดเมนูจุดสามจุดบนโน้ตนั้นแล้วเลือก <strong>แปลงเป็นแหล่งข้อมูล (Convert to source)</strong> *(แนะนำให้ติ๊กเลือกเฉพาะแหล่งข้อมูลที่ย่อยแล้ว หรือเลือกคู่กันเพื่อให้ข้อมูลแม่นยำ)*</li>
+        <li>ไปที่แถบ <strong>Studio</strong> ด้านขวา เลือก <strong>Infographic (อินโฟกราฟิก)</strong> กดไอคอนรูปดินสอ (Customize) ตั้งค่าการวางแนวเป็น <strong>แนวตั้ง (Portrait)</strong> และภาษาเป็น <strong>ไทย</strong></li>
+        <li>วางข้อความจาก <strong>กล่องที่ 3</strong> ลงในช่องคำสั่ง แล้วกดสร้าง (Generate) เมื่อได้ภาพแล้วให้ตรวจสอบตัวสะกดภาษาไทยและตัวเลขสถิติก่อนดาวน์โหลดไปสั่งพิมพ์ขนาด A4 แนวตั้ง</li>
       </ol>
     </section>
 
-    <footer class="text-center text-xs text-slate-400 pb-4">
-      เว็บแอปสร้าง Prompt นิทานฝึกอ่านภาษาไทย • พัฒนาและเผยแพร่ผ่าน GitHub Pages
+    <footer class="text-center text-xs text-slate-400 pb-6">
+      เครื่องมือสร้าง Prompt อินโฟกราฟิก A4 แนวตั้ง นำเสนองานวิจัยในชั้นเรียน • สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2
     </footer>
   </div>
 
   <script>
-    // คลังบัญชีคำพื้นฐาน ป.1 - ป.6
-    const WORD_BANKS = {
-      p1: ["กบ","กระจก","กระต่าย","กระเป๋า","กลับ","กางเกง","กาน้ำ","กิ่ง","กิน","กุ้ง","เก่ง","เก็บ","เกาะ","แกะ","แก้ว","ไก่","ขวด","ของ","ขาว","ข้าว","ขี่","ไข่","คน","ครู","ควาย","คอ","งู","เงา","จาน","จำ","จิงโจ้","ช้าง","เช้า","ช้อน","ซุก","ดอกไม้","ดาว","ดิน","ดีใจ","ดื่ม","ดู","เด็ก","เดิน","แดง","เต่า","ตรง","ต้นไม้","ตลาด","ตา","โต๊ะ","ถุง","ถนน","ทะเล","เทา","นก","นม","น้อง","นอน","น้ำ","นิทาน","นุ่ม","ไถ่","บัว","บ้าน","บิน","ใบไม้","ปลา","ปัก","ปาก","ป่า","ปู","เป็ด","ผลไม้","ผึ้ง","ฝน","ผ้า","ผัก","พี่","พ่อ","พระ","พัด","พา","ฟัน","ฟ้า","ไฟ","มด","มะม่วง","ม้า","มือ","แม่","แมว","ไม้","ยิ้ม","รถ","ร่ม","โรงเรียน","ลิง","ลูก","เล่น","เรือ","วัด","วัว","วิ่ง","สวน","สัตว์","สาหร่าย","เสือ","แสง","หนังสือ","หมอ","หมา","หมี","หมู","หลับ","หวาน","ห้อง","หัวเราะ","หู","เห็ด","ใหญ่","ใหม่","ไหว้","อาหาร","อิ่ม","แอบ"],
-      p2: ["กตัญญู","กระซิบ","กระโดด","กังวล","ก้าวหน้า","กำลังใจ","เกรงใจ","เกลือ","ขยัน","ขอบคุณ","แข่งขัน","ความคิด","ครอบครัว","คลอง","ความสุข","คุณค่า","จดหมาย","จราจร","จังหวะ","เฉลิมฉลอง","ช่วยเหลือ","ซื่อสัตย์","ญาติ","ดนตรี","ดวงจันทร์","ดูแล","ตักบาตร","ตั้งใจ","เตรียมตัว","ถนอม","ท้องฟ้า","ธรรมชาติ","นักกีฬา","นักเรียน","แนะนำ","บรรยากาศ","บริสุทธิ์","ประเพณี","ปลอดภัย","ฝีมือ","พยายาม","ภูมิใจ","มารยาท","เมตตา","ยินดี","ระมัดระวัง","รักษา","ร่าเริง","เรียนรู้","สะอาด","สามัคคี","สำรวจ","สิ่งแวดล้อม","สุภาพ","อดทน","อนุรักษ์","อธิบาย","เอื้อเฟื้อ"],
-      p3: ["กติกา","กระบวนการ","กิจกรรม","เกษตรกร","เกียรติยศ","ความรับผิดชอบ","คุณธรรม","จินตนาการ","ชุมชน","ดาราศาสตร์","ทรัพยากร","ทัศนศึกษา","เทคโนโลยี","นักวิทยาศาสตร์","นิทรรศการ","บรรพบุรุษ","โบราณสถาน","ปฏิบัติ","ประดิษฐ์","ประสบการณ์","ประโยชน์","ปัญญา","พัฒนา","พิพิธภัณฑ์","ภูมิปัญญา","มัคคุเทศก์","วัฒนธรรม","วิทยาศาสตร์","ศิลปะ","สติปัญญา","สหกรณ์","สาธารณะ","สิ่งประดิษฐ์","สุจริต","หัตถกรรม","แหล่งเรียนรู้","อุทยาน","เอกลักษณ์"],
-      p4: ["กตัญญูกตเวที","กระตือรือร้น","กลยุทธ์","การสื่อสาร","เกียรติประวัติ","คมนาคม","ความสามัคคี","จริยธรรม","จิตสาธารณะ","ชลประทาน","ฐานข้อมูล","ดุลยพินิจ","ตรรกะ","ทัศนคติ","นวัตกรรม","บุคลิกภาพ","ประวัติศาสตร์","ประสิทธิภาพ","ปรัชญา","พหุวัฒนธรรม","ภูมิศาสตร์","มรดกโลก","ระบบนิเวศ","วิสัยทัศน์","เศรษฐกิจพอเพียง","สถาปัตยกรรม","สันติภาพ","สุนทรียภาพ","อารยธรรม","อุดมการณ์"],
-      p5: ["กระบวนทัศน์","การพัฒนาที่ยั่งยืน","จิตอาสา","ดัชนีชี้วัด","ทรัพยากรธรรมชาติ","ธรรมาภิบาล","นโยบายสาธารณะ","บูรณาการ","ปฏิรูป","ประชาธิปไตย","ผลสัมฤทธิ์","พลังงานทดแทน","พหุภาคี","ภูมิคุ้มกัน","มาตรฐานสากล","ยุทธศาสตร์","วรรณกรรม","วิเคราะห์","วิจารณญาณ","ศักยภาพ","สมดุล","สัมพันธภาพ","สุนทรพจน์","อัตลักษณ์","อิทธิพล","อุปสรรค","เอกราช"],
-      p6: ["กลไก","การเปลี่ยนแปลงสภาพภูมิอากาศ","กิตติมศักดิ์","โครงสร้างพื้นฐาน","เจตนารมณ์","ดุลยภาพ","ตราสัญลักษณ์","ทักษะชีวิต","นวัตกร","บริบท","ปณิธาน","ประสิทธิผล","ภูมิปัญญาท้องถิ่น","มโนธรรม","ยุติธรรม","รากฐาน","วิกฤตการณ์","วิวัฒนาการ","สมรรถนะ","สรรพสิ่ง","สัมมาคารวะ","สารสนเทศ","เสถียรภาพ","อธิปไตย","อนุสรณ์สถาน","อัจฉริยภาพ","เอกภาพ"]
-    };
+    const QUALITY_METHODS = [
+      "หาค่าดัชนีความสอดคล้อง (IOC) โดยผู้เชี่ยวชาญ 3 ท่าน",
+      "ประเมินความเหมาะสมของนวัตกรรมโดยผู้เชี่ยวชาญ",
+      "หาค่าความยากง่าย (p) และอำนาจจำแนก (r)",
+      "หาค่าความเชื่อมั่นแบบทดสอบ (KR-20 / Cronbach's Alpha)",
+      "ทดลองใช้ (Try-out) เพื่อหาประสิทธิภาพ E1/E2"
+    ];
 
-    const ART_DESCRIPTIONS = {
-      "การ์ตูนน่ารัก (Cute Children's Book Illustration)": "ภาพที่เป็นมิตรอ่านง่ายเหมาะสำหรับเด็กเล็ก ลายเส้นสะอาด สีสันสดใส",
-      "อนิเมะญี่ปุ่นสดใส (Bright Japanese Anime Style)": "ลายเส้นอนิเมะญี่ปุ่น แสงเงาสวยงาม ดวงตากลมโตมีชีวิตชีวา",
-      "จิบิตัวเล็กน่ารัก (Chibi Cute Style)": "ตัวละครสัดส่วนหัวโตตัวเล็ก น่ารักสดใส เหมาะกับนิทานเด็ก",
-      "สตูดิโอ จิบลิ สีพาสเทลอบอุ่น (Studio Ghibli Inspired)": "ฉากธรรมชาติละเอียด ละมุนตา โทนสีอบอุ่นชวนฝัน",
-      "ดิสนีย์ 2D คลาสสิก (Classic 2D Disney Style)": "ตัวละครแสดงอารมณ์ชัดเจน ท่าทางมีชีวิตชีวาแบบแอนิเมชันคลาสสิก",
-      "พิกซาร์ / ดรีมเวิร์กส์ 3D นุ่มนวล (Pixar / DreamWorks 3D Style)": "ภาพสามมิติพื้นผิวนุ่มนวล แสงเงาสมจริงระดับภาพยนตร์แอนิเมชัน",
-      "มินิมอลการ์ตูน (Minimalist Cartoon)": "รูปทรงเรขาคณิตเรียบง่าย สบายตา ไม่ซับซ้อน",
-      "แฟลตดีไซน์ สีสันสดใส (Colorful Flat Design)": "ภาพกราฟิกสมัยใหม่ไร้เส้นขอบ สีตัดกันชัดเจน",
-      "เวกเตอร์อาร์ต คมชัด (Clean Vector Art)": "ภาพลายเส้นดิจิทัลคมชัด สีสันสดใสทันสมัย",
-      "อาร์ตทอย 3D (3D Vinyl Art Toy Style)": "ตัวละครคล้ายโมเดลฟิกเกอร์น่ารัก ผิวสัมผัสด้านละมุน",
-      "ดินน้ำมันปั้น 3D (3D Claymation Style)": "ภาพจำลองการปั้นดินน้ำมัน มีมิติและพื้นผิวสัมผัสงานฝีมือ",
-      "สีน้ำละมุนบนกระดาษ (Soft Watercolor Painting)": "ภาพวาดระบายสีน้ำอ่อนโยน เห็นพื้นผิวกระดาษวาดเขียน",
-      "สีชอล์กและดินสอสี (Crayon & Colored Pencil)": "ลายเส้นคล้ายเด็กวาดระบายสีชอล์ก อบอุ่นเป็นกันเอง",
-      "ศิลปะตัดกระดาษซ้อนมิติ (Layered Paper Cut Art)": "ภาพซ้อนชั้นกระดาษมีแสงเงาลึกตื้นสวยงาม"
-    };
+    const STAT_OPTIONS = [
+      "ร้อยละ (%)",
+      "ค่าเฉลี่ย (x̄)",
+      "ส่วนเบี่ยงเบนมาตรฐาน (S.D.)",
+      "ค่าดัชนีประสิทธิผล (E.I.)",
+      "การทดสอบค่าที (t-test แบบ Dependent)",
+      "การวิเคราะห์เนื้อหา (Content Analysis)"
+    ];
 
-    let selectedWords = ["ตรง", "เทา", "ซุก", "ปัก", "ก๊อก", "นก", "ไถ่", "สาหร่าย"];
+    let selectedQualityMethods = [
+      "หาค่าดัชนีความสอดคล้อง (IOC) โดยผู้เชี่ยวชาญ 3 ท่าน",
+      "หาค่าความยากง่าย (p) และอำนาจจำแนก (r)",
+      "หาค่าความเชื่อมั่นแบบทดสอบ (KR-20 / Cronbach's Alpha)"
+    ];
 
-    function renderSelectedWords() {
-      const box = document.getElementById("selectedWordsBox");
-      box.innerHTML = "";
-      selectedWords.forEach(word => {
-        const badge = document.createElement("span");
-        badge.className = "inline-flex items-center gap-1.5 bg-teal-700 text-white text-xs font-medium px-3 py-1 rounded-full cursor-pointer hover:bg-teal-800";
-        badge.innerHTML = `${word} <span class="text-teal-200 font-bold">×</span>`;
-        badge.onclick = () => toggleWord(word);
-        box.appendChild(badge);
-      });
-      document.getElementById("selectedCountLabel").textContent = `เลือกแล้ว ${selectedWords.length} คำ`;
-      renderWordGrid();
-      updateSummaryText();
-    }
+    let selectedStats = [
+      "ร้อยละ (%)",
+      "ค่าเฉลี่ย (x̄)",
+      "ส่วนเบี่ยงเบนมาตรฐาน (S.D.)",
+      "การทดสอบค่าที (t-test แบบ Dependent)",
+      "การวิเคราะห์เนื้อหา (Content Analysis)"
+    ];
 
-    function renderWordGrid() {
-      const grade = document.getElementById("wordBankGrade").value;
-      const list = WORD_BANKS[grade] || [];
-      const grid = document.getElementById("wordBankGrid");
-      grid.innerHTML = "";
-      list.forEach(word => {
-        const isSelected = selectedWords.includes(word);
+    function renderChips(containerId, items, selectedArray, onToggle) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = "";
+      items.forEach(item => {
+        const isActive = selectedArray.includes(item);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.textContent = word;
-        btn.className = isSelected
-          ? "word-chip px-2.5 py-1 rounded-md text-xs font-medium bg-amber-100 text-amber-900 border border-amber-400"
-          : "word-chip px-2.5 py-1 rounded-md text-xs bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100";
-        btn.onclick = () => toggleWord(word);
-        grid.appendChild(btn);
+        btn.textContent = (isActive ? "✓ " : "+ ") + item;
+        btn.className = "chip-btn" + (isActive ? " active" : "");
+        btn.onclick = () => onToggle(item);
+        container.appendChild(btn);
       });
-      const gradeLabel = document.getElementById("wordBankGrade").selectedOptions[0].text;
-      document.getElementById("bankInfoText").textContent = `${gradeLabel} (แสดง ${list.length} คำตัวอย่าง) คลิกคำเพื่อเลือก หรือคลิกซ้ำเพื่อเอาออก`;
     }
 
-    function toggleWord(word) {
-      if (selectedWords.includes(word)) {
-        selectedWords = selectedWords.filter(w => w !== word);
-      } else {
-        selectedWords.push(word);
-      }
-      renderSelectedWords();
+    function toggleQualityMethod(item) {
+      selectedQualityMethods = selectedQualityMethods.includes(item)
+        ? selectedQualityMethods.filter(i => i !== item)
+        : [...selectedQualityMethods, item];
+      renderAllChips();
+      updateReadiness();
     }
 
-    function clearSelectedWords() {
-      selectedWords = [];
-      renderSelectedWords();
+    function toggleStat(item) {
+      selectedStats = selectedStats.includes(item)
+        ? selectedStats.filter(i => i !== item)
+        : [...selectedStats, item];
+      renderAllChips();
+      updateReadiness();
     }
 
-    function randomWordsFromBank() {
-      const grade = document.getElementById("wordBankGrade").value;
-      const list = [...(WORD_BANKS[grade] || [])];
-      for (let i = list.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [list[i], list[j]] = [list[j], list[i]];
-      }
-      selectedWords = list.slice(0, 8);
-      renderSelectedWords();
+    function renderAllChips() {
+      renderChips("qualityChipsContainer", QUALITY_METHODS, selectedQualityMethods, toggleQualityMethod);
+      renderChips("statsChipsContainer", STAT_OPTIONS, selectedStats, toggleStat);
     }
 
-    function addCustomWord() {
-      const input = document.getElementById("customWordInput");
-      const raw = input.value.trim();
-      if (!raw) return;
-      raw.split(/[\s,]+/).forEach(w => {
-        if (w && !selectedWords.includes(w)) selectedWords.push(w);
+    function setField(id, value) {
+      document.getElementById(id).value = value;
+      updateReadiness();
+    }
+
+    function addObjective(defaultValue = "") {
+      const list = document.getElementById("objectivesList");
+      const count = list.children.length + 1;
+      const row = document.createElement("div");
+      row.className = "flex gap-2 items-center";
+      row.innerHTML = `
+        <span class="text-xs font-bold text-teal-800 w-7 text-center shrink-0">6.${count}</span>
+        <input type="text" oninput="updateReadiness()" class="input-field objective-input" placeholder="ระบุวัตถุประสงค์การวิจัย..." value="${defaultValue.replace(/"/g, '&quot;')}" />
+        <button type="button" onclick="this.parentElement.remove(); renumberObjectives(); updateReadiness();" class="px-2.5 py-2 text-rose-500 hover:bg-rose-50 rounded-lg border border-slate-200 text-xs">ลบ</button>`;
+      list.appendChild(row);
+      updateReadiness();
+    }
+
+    function renumberObjectives() {
+      const rows = document.querySelectorAll("#objectivesList > div");
+      rows.forEach((row, idx) => {
+        const numSpan = row.querySelector("span");
+        if (numSpan) numSpan.textContent = `6.${idx + 1}`;
       });
-      input.value = "";
-      renderSelectedWords();
     }
 
-    function renderCharacterInputs() {
-      const mainCount = parseInt(document.getElementById("mainCharCount").value);
-      const subCount = parseInt(document.getElementById("subCharCount").value);
-      const container = document.getElementById("charactersContainer");
-      container.innerHTML = "";
+    function autoComposeTitle() {
+      const ind = document.getElementById("independentVar").value.trim() || "[นวัตกรรม/ตัวแปรต้น]";
+      const dep = document.getElementById("dependentVar").value.trim() || "[ทักษะ/ตัวแปรตาม]";
+      const grade = document.getElementById("gradeLevel").value;
+      const subject = document.getElementById("subjectArea").value;
+      document.getElementById("researchTitle").value =
+        `การพัฒนา${dep} กลุ่มสาระการเรียนรู้${subject} โดยใช้${ind} ของนักเรียนชั้น${grade}`;
+      updateReadiness();
+    }
 
-      const defaultMains = [
-        { name: "น้องข้าวหอม", gender: "หญิง", desc: "เด็กหญิงผมเปียสองข้าง ใส่เสื้อสีเหลือง ยิ้มแย้มแจ่มใส" },
-        { name: "น้องต้นกล้า", gender: "ชาย", desc: "เด็กชายตัวเล็ก ใส่หมวกแก๊ป ช่างสังเกตและรักการเรียนรู้" }
+    function updateReadiness() {
+      const objectives = Array.from(document.querySelectorAll(".objective-input")).map(i => i.value.trim()).filter(Boolean);
+
+      const checks = [
+        {
+          label: "ข้อ 1–4 ส่วนหัว",
+          ok: Boolean(
+            document.getElementById("researchTitle").value.trim() &&
+            document.getElementById("researcherName").value.trim() &&
+            document.getElementById("schoolName").value.trim() &&
+            document.getElementById("agencyName").value.trim()
+          )
+        },
+        {
+          label: "ข้อ 5 ปัญหาวิจัย",
+          ok: Boolean(document.getElementById("problemImportance").value.trim() && document.getElementById("problemEvidence").value.trim())
+        },
+        {
+          label: "ข้อ 6 วัตถุประสงค์",
+          ok: objectives.length > 0
+        },
+        {
+          label: "ข้อ 7.1–7.4 กลุ่ม/เครื่องมือ",
+          ok: Boolean(
+            document.getElementById("sampleGroup").value.trim() &&
+            document.getElementById("independentVar").value.trim() &&
+            document.getElementById("dependentVar").value.trim() &&
+            document.getElementById("innovationTools").value.trim() &&
+            (document.getElementById("qualityInnovation").value.trim() || selectedQualityMethods.length > 0)
+          )
+        },
+        {
+          label: "ข้อ 7.5–7.7 วิธี/สถิติ",
+          ok: Boolean(
+            document.getElementById("researchProcedure").value.trim() &&
+            document.getElementById("dataAnalysisDetail").value.trim() &&
+            selectedStats.length > 0
+          )
+        },
+        {
+          label: "ข้อ 8 สรุปผลวิจัย",
+          ok: Boolean(document.getElementById("quantResult").value.trim())
+        },
+        {
+          label: "ข้อ 9 ข้อเสนอแนะ",
+          ok: Boolean(document.getElementById("applySuggest").value.trim() && document.getElementById("futureSuggest").value.trim())
+        }
       ];
-      const defaultSubs = [
-        { name: "ตาใจดี", gender: "ชาย", desc: "คุณตาผู้เมตตา ใจดีเอื้อเฟื้อ เป็นคนพายเรือเล่าเรื่องราวในชุมชน" },
-        { name: "ป้าสายบัว", gender: "หญิง", desc: "แม่ค้าใจดีประจำตลาดน้ำ ยิ้มแย้มและชอบแบ่งปันขนมไทย" }
-      ];
 
-      for (let i = 0; i < mainCount; i++) {
-        const def = defaultMains[i] || { name: "", gender: "หญิง", desc: "" };
-        container.innerHTML += `
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวละครหลัก ${i + 1} ชื่อ</label>
-                <input type="text" class="input-field main-char-name" value="${def.name}" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">เพศ</label>
-                <select class="input-field main-char-gender">
-                  <option value="หญิง" ${def.gender === "หญิง" ? "selected" : ""}>หญิง</option>
-                  <option value="ชาย" ${def.gender === "ชาย" ? "selected" : ""}>ชาย</option>
-                  <option value="ไม่ระบุ">ไม่ระบุ</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ลักษณะตัวละคร</label>
-              <input type="text" class="input-field main-char-desc" value="${def.desc}" />
-            </div>
-          </div>`;
-      }
+      const passed = checks.filter(c => c.ok).length;
+      document.getElementById("readinessScoreText").textContent = `ครบถ้วนแล้ว ${passed} / 7 หมวด (ครอบคลุมข้อ 1–9)`;
 
-      for (let i = 0; i < subCount; i++) {
-        const def = defaultSubs[i] || { name: "", gender: "ชาย", desc: "" };
-        container.innerHTML += `
-          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">ตัวละครรอง ${i + 1} ชื่อ</label>
-                <input type="text" class="input-field sub-char-name" value="${def.name}" />
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">เพศ</label>
-                <select class="input-field sub-char-gender">
-                  <option value="ชาย" ${def.gender === "ชาย" ? "selected" : ""}>ชาย</option>
-                  <option value="หญิง" ${def.gender === "หญิง" ? "selected" : ""}>หญิง</option>
-                  <option value="ไม่ระบุ">ไม่ระบุ</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">ลักษณะหรือบทบาท</label>
-              <input type="text" class="input-field sub-char-desc" value="${def.desc}" />
-            </div>
-          </div>`;
-      }
-    }
-
-    function updateArtPreview() {
-      const sel = document.getElementById("artStyleSelect");
-      const label = sel.selectedOptions[0].text;
-      document.getElementById("artPreviewTitle").textContent = `ตัวอย่างสไตล์: ${label}`;
-      document.getElementById("artPreviewDesc").textContent = ART_DESCRIPTIONS[sel.value] || "สไตล์ภาพประกอบสวยงามคมชัดเหมาะสมกับเนื้อเรื่อง";
-    }
-
-    function updateSummaryText() {
-      const storyPages = parseInt(document.getElementById("pageCount").value);
-      const exCount = document.querySelectorAll('input[name="exerciseType"]:checked').length;
-      const vocabPage = storyPages + 1;
-      const exStart = vocabPage + 1;
-      const exEnd = vocabPage + exCount;
-      const teamPage = exEnd + 1;
-      const exText = exCount > 0 ? ` • แบบฝึกหัดหน้า ${exStart}${exCount > 1 ? "-" + exEnd : ""} (${exCount} แบบฝึกหัด)` : "";
-      document.getElementById("structureSummary").textContent =
-        `เล่มนี้จะมี: เนื้อเรื่องหน้า 1-${storyPages} • บัญชีคำศัพท์หน้า ${vocabPage}${exText} • หน้าคณะผู้จัดทำหน้า ${teamPage} (คำนำหน้า 1, สารบัญหน้า 2, คำแนะนำหน้า 3)`;
-    }
-
-    function addAdvisor(val = "") {
-      const list = document.getElementById("advisorsList");
-      const row = document.createElement("div");
-      row.className = "flex gap-2";
-      row.innerHTML = `
-        <input type="text" class="input-field advisor-input" placeholder="ชื่อ นามสกุล ตำแหน่ง" value="${val}" />
-        <button type="button" onclick="this.parentElement.remove()" class="px-3 text-rose-500 hover:bg-rose-50 rounded-lg border border-slate-200">×</button>`;
-      list.appendChild(row);
-    }
-
-    function addAuthor(name = "", school = "") {
-      const list = document.getElementById("authorsList");
-      const row = document.createElement("div");
-      row.className = "grid grid-cols-1 md:grid-cols-12 gap-2";
-      row.innerHTML = `
-        <input type="text" class="input-field md:col-span-6 author-name" placeholder="ชื่อ นามสกุล ผู้แต่ง" value="${name}" />
-        <input type="text" class="input-field md:col-span-5 author-school" placeholder="ชื่อโรงเรียน / หน่วยงาน" value="${school}" />
-        <button type="button" onclick="this.parentElement.remove()" class="md:col-span-1 text-xs text-rose-600 hover:bg-rose-50 rounded-lg border border-slate-200 py-2">ลบ</button>`;
-      list.appendChild(row);
+      const bar = document.getElementById("rubricStatusBar");
+      bar.innerHTML = "";
+      checks.forEach(c => {
+        const div = document.createElement("div");
+        div.className = c.ok
+          ? "bg-emerald-500/30 border border-emerald-200/60 text-white px-2.5 py-1.5 rounded-lg font-medium truncate"
+          : "bg-white/10 border border-white/20 text-teal-100/80 px-2.5 py-1.5 rounded-lg truncate";
+        div.textContent = (c.ok ? "✓ " : "○ ") + c.label;
+        bar.appendChild(div);
+      });
     }
 
     function generateAllPrompts() {
-      const title = document.getElementById("storyTitle").value.trim() || "เรื่องราวแสนสนุกในบ้านเกิด";
-      const series = document.getElementById("bookSeries").value || "หนังสือส่งเสริมการอ่าน";
-      const bookNo = document.getElementById("bookNumber").value.trim() || "1";
+      const title = document.getElementById("researchTitle").value.trim() || "(โปรดระบุชื่อผลงาน)";
+      const researcher = document.getElementById("researcherName").value.trim() || "(โปรดระบุชื่อผู้เสนอผลงาน)";
+      const school = document.getElementById("schoolName").value.trim() || "(โปรดระบุชื่อโรงเรียน)";
+      const agency = document.getElementById("agencyName").value.trim() || "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2";
+      const subject = document.getElementById("subjectArea").value;
       const grade = document.getElementById("gradeLevel").value;
-      const storyPages = parseInt(document.getElementById("pageCount").value);
-      const location = document.getElementById("mainLocation").value.trim();
-      const landmarks = document.getElementById("landmarks").value.trim();
-      const moral = document.getElementById("moralLesson").value.trim();
-      const difficulty = document.querySelector('input[name="difficulty"]:checked').value;
-      const artStyle = document.getElementById("artStyleSelect").value;
-      const customArt = document.getElementById("customArtNote").value.trim();
-      const exercises = Array.from(document.querySelectorAll('input[name="exerciseType"]:checked')).map(el => el.value);
+      const year = document.getElementById("academicYear").value.trim();
 
-      // เก็บข้อมูลตัวละคร
-      const mainNames = document.querySelectorAll(".main-char-name");
-      const mainGenders = document.querySelectorAll(".main-char-gender");
-      const mainDescs = document.querySelectorAll(".main-char-desc");
-      let charText = "";
-      mainNames.forEach((el, i) => {
-        if (el.value.trim()) charText += `- ตัวละครหลัก: ${el.value.trim()} (เพศ${mainGenders[i].value}) ลักษณะ: ${mainDescs[i].value.trim()}\n`;
-      });
+      const problemImportance = document.getElementById("problemImportance").value.trim();
+      const problemEvidence = document.getElementById("problemEvidence").value.trim();
+      const objectives = Array.from(document.querySelectorAll(".objective-input")).map(i => i.value.trim()).filter(Boolean);
 
-      const subNames = document.querySelectorAll(".sub-char-name");
-      const subGenders = document.querySelectorAll(".sub-char-gender");
-      const subDescs = document.querySelectorAll(".sub-char-desc");
-      subNames.forEach((el, i) => {
-        if (el.value.trim()) charText += `- ตัวละครรอง: ${el.value.trim()} (เพศ${subGenders[i].value}) บทบาท: ${subDescs[i].value.trim()}\n`;
-      });
+      const population = document.getElementById("population").value.trim();
+      const sampleGroup = document.getElementById("sampleGroup").value.trim();
+      const indVar = document.getElementById("independentVar").value.trim();
+      const depVar = document.getElementById("dependentVar").value.trim();
+      const innovationTools = document.getElementById("innovationTools").value.trim();
+      const dataTools = document.getElementById("dataTools").value.trim();
+      const qualityInnovation = document.getElementById("qualityInnovation").value.trim();
+      const qualityDataTools = document.getElementById("qualityDataTools").value.trim();
+      const procedure = document.getElementById("researchProcedure").value.trim();
+      const analysisDetail = document.getElementById("dataAnalysisDetail").value.trim();
 
-      // คณะผู้จัดทำ
-      const advisors = Array.from(document.querySelectorAll(".advisor-input")).map(i => i.value.trim()).filter(Boolean);
-      const reviews = document.getElementById("reviewCommittee").value.trim();
-      const academics = document.getElementById("academicCommittee").value.trim();
-      const authorNames = document.querySelectorAll(".author-name");
-      const authorSchools = document.querySelectorAll(".author-school");
-      let authorsText = [];
-      authorNames.forEach((el, i) => {
-        if (el.value.trim()) authorsText.push(`${el.value.trim()} (${authorSchools[i].value.trim() || "ไม่ระบุโรงเรียน"})`);
-      });
+      const fullScore = document.getElementById("fullScore").value.trim();
+      const pretestMean = document.getElementById("pretestMean").value.trim();
+      const posttestMean = document.getElementById("posttestMean").value.trim();
+      const gainStat = document.getElementById("gainStat").value.trim();
+      const quantResult = document.getElementById("quantResult").value.trim();
+      const qualResult = document.getElementById("qualResult").value.trim();
 
-      const totalPages = storyPages + 1 + exercises.length + 1;
-      const wordsStr = selectedWords.join(", ");
+      const applySuggest = document.getElementById("applySuggest").value.trim();
+      const futureSuggest = document.getElementById("futureSuggest").value.trim();
 
-      // กล่องที่ 1: เอกสารแหล่งข้อมูล
-      const p1 = `เอกสารข้อมูลหลักสำหรับจัดทำหนังสือส่งเสริมการอ่านชุด "${series}" เล่มที่ ${bookNo}
-ชื่อเรื่อง: "${title}"
-ระดับชั้นเป้าหมาย: ${grade}
-จำนวนหน้าเนื้อเรื่อง: ${storyPages} หน้า (รวมส่วนท้ายเล่มเป็น ${totalPages} หน้า)
+      const infoLayout = document.getElementById("infoLayout").value;
+      const infoDensity = document.getElementById("infoDensity").value;
+      const infoStyle = document.getElementById("infoStyle").value;
+      const colorTheme = document.getElementById("colorTheme").value;
+      const infoVisuals = Array.from(document.querySelectorAll('input[name="infoVisual"]:checked')).map(el => el.value);
 
-1. ข้อมูลภูมิหลังและสถานที่
-- สถานที่หลัก: ${location}
-- สถานที่สำคัญที่ต้องปรากฏในเรื่อง: ${landmarks}
-- ข้อคิดหลักของเรื่อง: ${moral}
+      const objectivesText = objectives.length > 0
+        ? objectives.map((o, idx) => `  6.${idx + 1} ${o}`).join("\n")
+        : "  (ยังไม่ระบุวัตถุประสงค์)";
 
-2. ตัวละครในเรื่อง
-${charText.trim()}
+      // กล่องที่ 1: เอกสารแหล่งข้อมูลงานวิจัย เรียงเป๊ะตามข้อ 1–9 และ 7.1–7.7
+      const p1 = `ข้อมูลงานวิจัยในชั้นเรียนสำหรับจัดทำอินโฟกราฟิกขนาด A4 แนวตั้ง (เรียงโครงสร้างครบทั้ง 9 หัวข้อ)
+ข้อมูลประกอบ: กลุ่มสาระการเรียนรู้${subject} | ระดับชั้น${grade} | ปีการศึกษา ${year || "-"}
 
-3. บัญชีคำพื้นฐานที่บังคับใช้ในเนื้อเรื่อง (${selectedWords.length} คำ)
-${wordsStr}
+1. ชื่อผลงาน
+${title}
 
-4. รูปแบบศิลปะและภาพประกอบ
-- สไตล์หลัก: ${artStyle}
-${customArt ? `- รายละเอียดเพิ่มเติม: ${customArt}` : ""}
-- ระดับภาษา: ${difficulty}
+2. ชื่อผู้เสนอผลงาน
+${researcher}
 
-5. รูปแบบแบบฝึกหัดท้ายเล่ม
-${exercises.length > 0 ? exercises.map((e, i) => `${i + 1}. ${e}`).join("\n") : "- ไม่มีแบบฝึกหัด"}
+3. โรงเรียน
+${school}
 
-6. ข้อมูลคณะผู้จัดทำ
-- ผู้แต่ง: ${authorsText.length > 0 ? authorsText.join(", ") : "คณะครูผู้จัดทำ"}
-${advisors.length > 0 ? "- คณะที่ปรึกษา: " + advisors.join(", ") : ""}
-${reviews ? "- คณะกรรมการพิจารณา: " + reviews.replace(/\n/g, ", ") : ""}
-${academics ? "- คณะกรรมการวิชาการ: " + academics.replace(/\n/g, ", ") : ""}`;
+4. สำนักงานเขตพื้นที่การศึกษา
+${agency}
 
-      // กล่องที่ 2: คำสั่งเนื้อหาพร้อม (เน้นในช่องแชท)
-      const p2 = `จากเอกสารแหล่งข้อมูลที่แนบไว้ ช่วยแต่งเนื้อหาหนังสือส่งเสริมการอ่านภาษาไทยสำหรับนักเรียน${grade} เรื่อง "${title}" ให้สมบูรณ์ครบทุกหน้า ตามโครงสร้างดังนี้:
+5. ความสำคัญและปัญหาการวิจัย
+- ความสำคัญ: ${problemImportance || "-"}
+- สภาพปัญหาและข้อมูลเชิงประจักษ์: ${problemEvidence || "-"}
 
-1. ส่วนหน้าปกและส่วนนำ:
-   - หน้าปก: ระบุชื่อชุด "${series}" เล่มที่ ${bookNo} ชื่อเรื่อง "${title}" และคำบรรยายภาพปก
-   - หน้าคำนำ สารบัญ และคำแนะนำการใช้หนังสือสำหรับครูและนักเรียน
+6. วัตถุประสงค์การวิจัย
+${objectivesText}
 
-2. ส่วนเนื้อเรื่อง (หน้า 1 ถึงหน้า ${storyPages}):
-   - แบ่งเนื้อหาออกเป็น ${storyPages} หน้าอย่างชัดเจน ดำเนินเรื่องสนุกสนาน เชื่อมโยงสถานที่ "${landmarks}" และสอดแทรกข้อคิด "${moral}"
-   - ใช้ระดับภาษา: ${difficulty}
-   - บังคับนำคำพื้นฐานทั้ง ${selectedWords.length} คำ (${wordsStr}) มาใช้ในเนื้อเรื่องให้ครบถ้วน และทำตัวหนา **คำพื้นฐาน** ทุกคำที่ปรากฏ
-   - ในแต่ละหน้า ให้ระบุ "ข้อความเนื้อเรื่อง" แยกกับ "คำบรรยายฉากและท่าทางตัวละครสำหรับวาดภาพประกอบ"
+7. วิธีดำเนินการวิจัย
+- 7.1 ประชากรและกลุ่มตัวอย่าง (หรือกลุ่มเป้าหมาย)
+  • ประชากร: ${population || "-"}
+  • กลุ่มตัวอย่าง/กลุ่มเป้าหมาย: ${sampleGroup || "-"}
+- 7.2 ตัวแปรที่ศึกษา
+  • ตัวแปรต้น: ${indVar || "-"}
+  • ตัวแปรตาม: ${depVar || "-"}
+- 7.3 เครื่องมือที่ใช้ในการดำเนินงานและเครื่องมือที่ใช้ในการเก็บรวบรวมข้อมูล
+  • เครื่องมือดำเนินงาน (นวัตกรรม): ${innovationTools || "-"}
+  • เครื่องมือเก็บรวบรวมข้อมูล: ${dataTools || "-"}
+- 7.4 การสร้างและหาคุณภาพเครื่องมือ
+  • แนวทางตรวจสอบคุณภาพ: ${selectedQualityMethods.join(", ") || "-"}
+  • คุณภาพเครื่องมือดำเนินงาน: ${qualityInnovation || "-"}
+  • คุณภาพเครื่องมือเก็บรวบรวมข้อมูล: ${qualityDataTools || "-"}
+- 7.5 วิธีดำเนินการ
+  ${procedure || "-"}
+- 7.6 การวิเคราะห์ข้อมูล
+  ${analysisDetail || "-"}
+- 7.7 สถิติที่ใช้ในการวิเคราะห์ข้อมูล
+  ${selectedStats.join(", ") || "-"}
 
-3. ส่วนท้ายเล่ม:
-   - หน้า ${storyPages + 1}: รวบรวม "บัญชีคำพื้นฐานประจำเล่ม" ทั้ง ${selectedWords.length} คำ พร้อมคำอ่านหรือความหมายสั้นๆ
-   ${exercises.length > 0 ? `- หน้า ${storyPages + 2} ถึง ${storyPages + 1 + exercises.length}: สร้างแบบฝึกหัดท้ายเรื่อง ได้แก่ ${exercises.join(" และ ")} พร้อมคำชี้แจงที่เด็กอ่านเข้าใจง่าย` : ""}
-   - หน้าสุดท้าย: หน้าคณะผู้จัดทำตามข้อมูลในเอกสารแหล่งข้อมูล`;
+8. สรุปผลการวิจัย
+- ตัวเลขสถิติสำคัญสำหรับแสดงกราฟและ KPI:
+  คะแนนเต็ม: ${fullScore || "-"} | ค่าเฉลี่ยก่อนเรียน (Pre-test): ${pretestMean || "-"} | ค่าเฉลี่ยหลังเรียน (Post-test): ${posttestMean || "-"} | ความก้าวหน้า/นัยสำคัญ: ${gainStat || "-"}
+- สรุปผลเชิงปริมาณ: ${quantResult || "-"}
+- สรุปผลเชิงคุณภาพ: ${qualResult || "-"}
 
-      // กล่องที่ 3: คำสั่งสร้างสไลด์
-      const p3 = `สร้างสไลด์นำเสนอ (Slide Deck) รูปแบบหนังสือนิทานภาพฝึกอ่านภาษาไทยเรื่อง "${title}" สำหรับนักเรียน${grade} จำนวนรวมประมาณ ${totalPages + 2} สไลด์ โดยอ้างอิงเนื้อเรื่องและบทบรรยายภาพจากแหล่งข้อมูลทั้งหมด:
+9. ข้อเสนอแนะการวิจัย
+- การนำผลการวิจัยไปใช้: ${applySuggest || "-"}
+- การวิจัยครั้งต่อไป: ${futureSuggest || "-"}`;
 
-- สไตล์ภาพประกอบทุกหน้า: ${artStyle} ${customArt ? "(" + customArt + ")" : ""} ควบคุมหน้าตาและชุดของตัวละคร (${charText.replace(/\n/g, " ")}) ให้เหมือนกันสม่ำเสมอทุกหน้า
-- การจัดวางหน้า (Layout): เน้นภาพประกอบเต็มตา สีสันสดใส มีพื้นที่ว่างสบายตาสำหรับวางข้อความภาษาไทยตัวใหญ่ อ่านง่าย เหมาะกับเด็กประถมศึกษา
-- โครงสร้างสไลด์: เริ่มจากหน้าปกสวยงาม -> คำนำ/คำแนะนำ -> เนื้อเรื่องหน้า 1-${storyPages} (หน้าละ 1 สไลด์) -> บัญชีคำพื้นฐาน -> แบบฝึกหัดท้ายเรื่อง -> หน้าคณะผู้จัดทำ
-- ข้อกำหนดสำคัญ: สะกดคำภาษาไทยให้ถูกต้องชัดเจน ห้ามตัดทอนคำพื้นฐานที่กำหนดไว้ในเนื้อเรื่อง`;
+      // กล่องที่ 2: คำสั่งย่อยข้อความในช่องแชท NotebookLM ให้พอดีกับกระดาษ A4 แนวตั้ง 1 หน้า
+      const p2 = `จากแหล่งข้อมูลงานวิจัยในชั้นเรียนที่แนบไว้ กรุณาทำหน้าที่เป็นนักออกแบบอินโฟกราฟิกทางการศึกษา ช่วยเรียบเรียงและย่อยข้อความทั้งหมดให้กระชับ อ่านง่าย และเหมาะสมสำหรับการจัดวางลงใน "อินโฟกราฟิกขนาด A4 แนวตั้ง (1 หน้าจบ)" โดยต้องคงโครงสร้างครบทุกหัวข้อและเรียงลำดับเป๊ะตามนี้ห้ามขาดตกข้อใดข้อหนึ่ง:
+
+[โซนส่วนบน: Header]
+1. ชื่อผลงาน
+2. ชื่อผู้เสนอผลงาน
+3. โรงเรียน
+4. ${agency}
+
+[โซนส่วนกลาง: Body]
+5. ความสำคัญและปัญหาการวิจัย (สรุปเป็น 2–3 ข้อย่อยสั้นๆ พร้อมดึงตัวเลขปัญหาเดิมให้เด่น)
+6. วัตถุประสงค์การวิจัย (สรุปสั้นกระชับเป็นข้อๆ)
+7. วิธีดำเนินการวิจัย (ต้องแสดงครบทั้ง 7 ข้อย่อย ดังนี้)
+   7.1 ประชากรและกลุ่มตัวอย่าง (หรือกลุ่มเป้าหมาย)
+   7.2 ตัวแปรที่ศึกษา (แยกตัวแปรต้น -> ตัวแปรตาม ให้ชัดเจน)
+   7.3 เครื่องมือที่ใช้ในการดำเนินงานและเครื่องมือที่ใช้ในการเก็บรวบรวมข้อมูล
+   7.4 การสร้างและหาคุณภาพเครื่องมือ (คงค่าตัวเลขคุณภาพสำคัญ เช่น IOC, p, r, KR-20)
+   7.5 วิธีดำเนินการ (สรุปเป็นขั้นตอนสั้นๆ 1 -> 2 -> 3 -> 4)
+   7.6 การวิเคราะห์ข้อมูล
+   7.7 สถิติที่ใช้ในการวิเคราะห์ข้อมูล
+
+[โซนส่วนล่าง: Highlight & Footer]
+8. สรุปผลการวิจัย (ระบุชุดตัวเลขสำหรับวาดกราฟแท่งเปรียบเทียบก่อนเรียน-หลังเรียน + ตัวเลข KPI เด่น + สรุปเชิงคุณภาพสั้นๆ)
+9. ข้อเสนอแนะการวิจัย (แยกการนำไปใช้ และการวิจัยครั้งต่อไป อย่างละ 1–2 บรรทัดกระชับ)
+
+เงื่อนไขสำคัญ:
+- ใช้ภาษาไทยที่ถูกต้อง สละสลวย สะกดคำเป๊ะ 100%
+- ระดับความละเอียดที่ต้องการ: ${infoDensity}
+- เขียนเป็นคำสำคัญ (Keywords) และ Bullet สั้นๆ ไม่เขียนเป็นย่อหน้ายาว เพื่อไม่ให้ตัวอักษรเล็กเกินไปเมื่อนำไปสร้างเป็นภาพอินโฟกราฟิก A4 แนวตั้ง`;
+
+      // กล่องที่ 3: คำสั่งสร้างอินโฟกราฟิก A4 แนวตั้งใน Studio > Infographic
+      const p3 = `สร้างอินโฟกราฟิกขนาด A4 แนวตั้ง (Vertical Portrait A4 Ratio 1:1.414) ภาษาไทย สำหรับนำเสนองานวิจัยในชั้นเรียนแบบจบใน 1 หน้า โดยจัดวางผังอย่างเป็นระเบียบ อ่านชัดเจนเมื่อพิมพ์ขนาด A4 และต้องแสดงข้อมูลครบทั้ง 9 หัวข้อตามลำดับดังนี้:
+
+1. แถบส่วนหัวด้านบนสุด (Header Banner) แสดงครบ 4 รายการ:
+   - 1. ชื่อผลงาน: "${title}" (ตัวอักษรหนาใหญ่เด่นที่สุด)
+   - 2. ชื่อผู้เสนอผลงาน: ${researcher}
+   - 3. โรงเรียน: ${school}
+   - 4. หน่วยงาน: ${agency}
+
+2. โซนเนื้อหาส่วนกลาง แบ่งกล่องหัวข้อมีตัวเลขและไอคอนกำกับชัดเจน:
+   - 5. ความสำคัญและปัญหาการวิจัย (ไฮไลต์ตัวเลขสภาพปัญหาเดิม)
+   - 6. วัตถุประสงค์การวิจัย
+   - 7. วิธีดำเนินการวิจัย แสดงครบทั้ง 7 ข้อย่อย ได้แก่:
+     7.1 ประชากรและกลุ่มตัวอย่าง (หรือกลุ่มเป้าหมาย)
+     7.2 ตัวแปรที่ศึกษา (ตัวแปรต้น -> ตัวแปรตาม)
+     7.3 เครื่องมือที่ใช้ในการดำเนินงานและเครื่องมือที่ใช้ในการเก็บรวบรวมข้อมูล
+     7.4 การสร้างและหาคุณภาพเครื่องมือ (แสดงค่า IOC / ค่าความเชื่อมั่นชัดเจน)
+     7.5 วิธีดำเนินการ (แสดงเป็นแผนภาพขั้นตอน 1 -> 2 -> 3 -> 4)
+     7.6 การวิเคราะห์ข้อมูล
+     7.7 สถิติที่ใช้ในการวิเคราะห์ข้อมูล
+
+3. โซนไฮไลต์และส่วนล่าง (Highlight & Footer):
+   - 8. สรุปผลการวิจัย: ออกแบบให้โดดเด่นที่สุดด้วยกราฟแท่งเปรียบเทียบคะแนนก่อนเรียน (${pretestMean || "Pre-test"}) กับหลังเรียน (${posttestMean || "Post-test"}) และกล่องตัวเลขความก้าวหน้าขนาดใหญ่ (${gainStat || "KPI"}) พร้อมสรุปผลเชิงคุณภาพกระชับ
+   - 9. ข้อเสนอแนะการวิจัย: แบ่ง 2 กล่องย่อย (การนำไปใช้ และ การวิจัยครั้งต่อไป)
+
+แนวทางการออกแบบและจัดหน้า (Visual & Typography):
+- รูปแบบผังหน้ากระดาษ: ${infoLayout}
+- สไตล์ภาพ: ${infoStyle}
+- ชุดโทนสีหลัก: ${colorTheme}
+- องค์ประกอบกราฟิกที่ต้องมี: ${infoVisuals.join(", ") || "กราฟเปรียบเทียบ ไอคอน และแผนภาพขั้นตอน"}
+- ระดับข้อความ: ${infoDensity}
+- คุณภาพภาษาไทย: ใช้ฟอนต์ภาษาไทยแบบไม่มีหัวที่ทันสมัย อ่านคมชัด สะกดคำและวรรณยุกต์ถูกต้องครบถ้วน เว้นระยะขอบกระดาษ A4 รอบด้านให้สวยงาม ไม่ให้ข้อความซ้อนทับหรือตกขอบ`;
 
       document.getElementById("prompt1").value = p1;
       document.getElementById("prompt2").value = p2;
       document.getElementById("prompt3").value = p3;
       document.getElementById("outputMetaText").textContent =
-        `สร้างเสร็จแล้ว! พร้อมคัดลอกไปใช้งานใน NotebookLM (เนื้อเรื่อง ${storyPages} หน้า • คำพื้นฐาน ${selectedWords.length} คำ)`;
+        "สร้างชุด Prompt อินโฟกราฟิก A4 แนวตั้งเรียบร้อยแล้ว • ครบโครงสร้างข้อ 1–9 (และ 7.1–7.7)";
     }
 
     function copyText(elementId, btn) {
       const textarea = document.getElementById(elementId);
       if (!textarea.value) {
-        alert("กรุณากดปุ่ม 'สร้าง Prompt' ก่อนคัดลอกครับ");
+        alert("กรุณากดปุ่ม 'สร้างชุด Prompt' ก่อนคัดลอกครับ");
         return;
       }
       navigator.clipboard.writeText(textarea.value);
       const original = btn.textContent;
       btn.textContent = "คัดลอกแล้ว ✓";
-      btn.classList.add("bg-teal-700", "text-white");
+      btn.classList.add("!bg-teal-700", "!text-white", "!border-teal-700");
       setTimeout(() => {
         btn.textContent = original;
-        btn.classList.remove("bg-teal-700", "text-white");
+        btn.classList.remove("!bg-teal-700", "!text-white", "!border-teal-700");
       }, 1500);
     }
 
-    function resetForm() {
-      if (!confirm("ต้องการล้างข้อมูลในฟอร์มทั้งหมดเพื่อเริ่มใหม่ใช่หรือไม่?")) return;
-      document.getElementById("storyTitle").value = "";
-      document.getElementById("mainLocation").value = "";
-      document.getElementById("landmarks").value = "";
-      document.getElementById("moralLesson").value = "";
-      document.getElementById("customArtNote").value = "";
-      clearSelectedWords();
+    function scrollToOutput() {
+      document.getElementById("outputSection").scrollIntoView({ behavior: "smooth" });
     }
 
-    // เริ่มต้นทำงานเมื่อโหลดหน้าเว็บ
-    renderSelectedWords();
-    renderCharacterInputs();
-    updateArtPreview();
-    addAdvisor("ผู้อำนวยการสถานศึกษา");
-    addAuthor("", "");
-    generateAllPrompts();
+    function loadSampleData() {
+      document.getElementById("researchTitle").value = "การพัฒนาทักษะการอ่านจับใจความ กลุ่มสาระการเรียนรู้ภาษาไทย โดยใช้ชุดแบบฝึกทักษะร่วมกับแผนผังความคิด ของนักเรียนชั้นประถมศึกษาปีที่ 4";
+      document.getElementById("researcherName").value = "นางสาวสมใจ ใฝ่เรียนรู้ ตำแหน่ง ครู ชำนาญการ";
+      document.getElementById("schoolName").value = "โรงเรียนวัดเจ้าเจ็ด";
+      document.getElementById("agencyName").value = "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2";
+      document.getElementById("subjectArea").value = "ภาษาไทย";
+      document.getElementById("gradeLevel").value = "ประถมศึกษาปีที่ 4";
+      document.getElementById("academicYear").value = "2568";
+
+      document.getElementById("problemImportance").value = "ทักษะการอ่านจับใจความเป็นพื้นฐานสำคัญของการเรียนรู้ทุกกลุ่มสาระ หากผู้เรียนแยกแยะใจความสำคัญไม่ได้จะส่งผลต่อผลสัมฤทธิ์ทางการเรียนโดยรวม";
+      document.getElementById("problemEvidence").value = "จากการทดสอบพื้นฐานภาคเรียนที่ 1/2568 พบว่านักเรียนชั้น ป.4 จำนวน 12 จาก 20 คน (ร้อยละ 60) ได้คะแนนต่ำกว่าเกณฑ์ร้อยละ 70 (ค่าเฉลี่ย 10.25/20 คะแนน)";
+
+      document.getElementById("objectivesList").innerHTML = "";
+      addObjective("เพื่อเปรียบเทียบทักษะการอ่านจับใจความของนักเรียนชั้น ป.4 ก่อนและหลังใช้ชุดแบบฝึกทักษะร่วมกับแผนผังความคิด");
+      addObjective("เพื่อพัฒนาทักษะการอ่านจับใจความของนักเรียนให้ผ่านเกณฑ์ร้อยละ 75 ขึ้นไป");
+      addObjective("เพื่อศึกษาความพึงพอใจของนักเรียนที่มีต่อการจัดการเรียนรู้โดยใช้ชุดแบบฝึกทักษะร่วมกับแผนผังความคิด");
+
+      document.getElementById("population").value = "นักเรียนชั้นประถมศึกษาปีที่ 4 โรงเรียนวัดเจ้าเจ็ด ปีการศึกษา 2568 จำนวน 20 คน";
+      document.getElementById("sampleGroup").value = "นักเรียนชั้นประถมศึกษาปีที่ 4 เลือกแบบเจาะจง (Purposive Sampling) จำนวน 12 คน ที่มีคะแนนต่ำกว่าเกณฑ์ร้อยละ 70";
+      document.getElementById("independentVar").value = "ชุดแบบฝึกทักษะการอ่านจับใจความร่วมกับเทคนิคแผนผังความคิด (Mind Mapping)";
+      document.getElementById("dependentVar").value = "ทักษะการอ่านจับใจความภาษาไทยและความพึงพอใจของนักเรียน";
+
+      document.getElementById("innovationTools").value = "1) แผนการจัดการเรียนรู้ Active Learning 6 แผน (6 ชั่วโมง)\n2) ชุดแบบฝึกทักษะการอ่านจับใจความร่วมกับแผนผังความคิด 4 ชุด";
+      document.getElementById("dataTools").value = "1) แบบทดสอบวัดทักษะการอ่านจับใจความก่อน-หลังเรียน ปรนัย 4 ตัวเลือก 20 ข้อ\n2) แบบสังเกตพฤติกรรมการเรียนรู้\n3) แบบสอบถามความพึงพอใจ 5 ระดับ 10 ข้อ";
+
+      selectedQualityMethods = [
+        "หาค่าดัชนีความสอดคล้อง (IOC) โดยผู้เชี่ยวชาญ 3 ท่าน",
+        "ประเมินความเหมาะสมของนวัตกรรมโดยผู้เชี่ยวชาญ",
+        "หาค่าความยากง่าย (p) และอำนาจจำแนก (r)",
+        "หาค่าความเชื่อมั่นแบบทดสอบ (KR-20 / Cronbach's Alpha)"
+      ];
+      document.getElementById("qualityInnovation").value = "ผู้เชี่ยวชาญ 3 ท่านตรวจความตรงเชิงเนื้อหา ได้ค่า IOC = 0.80–1.00 ความเหมาะสมระดับมากที่สุด (x̄ = 4.68) และทดลองใช้ปรับปรุงก่อนใช้จริง";
+      document.getElementById("qualityDataTools").value = "แบบทดสอบมีค่า IOC = 0.67–1.00, ความยากง่าย (p) = 0.42–0.74, อำนาจจำแนก (r) = 0.28–0.65, ความเชื่อมั่น KR-20 = 0.85 และแบบสอบถามความพึงพอใจมีค่า IOC = 1.00";
+
+      document.getElementById("researchProcedure").value = "1) ทดสอบก่อนเรียน (Pre-test) 2) จัดการเรียนรู้ด้วยชุดแบบฝึกและแผนผังความคิด 3 สัปดาห์ (สัปดาห์ละ 2 ชม.) พร้อมให้ข้อมูลย้อนกลับ 3) ทดสอบหลังเรียน (Post-test) และประเมินความพึงพอใจ 4) วิเคราะห์ข้อมูลและสรุปผล";
+
+      selectedStats = [
+        "ร้อยละ (%)",
+        "ค่าเฉลี่ย (x̄)",
+        "ส่วนเบี่ยงเบนมาตรฐาน (S.D.)",
+        "การทดสอบค่าที (t-test แบบ Dependent)",
+        "การวิเคราะห์เนื้อหา (Content Analysis)"
+      ];
+      document.getElementById("dataAnalysisDetail").value = "เปรียบเทียบคะแนนเฉลี่ยก่อน-หลังเรียนด้วย t-test แบบ Dependent เทียบเกณฑ์ร้อยละ 75 วิเคราะห์ระดับความพึงพอใจ และวิเคราะห์เนื้อหาจากบันทึกสังเกตพฤติกรรม";
+
+      document.getElementById("fullScore").value = "20 คะแนน";
+      document.getElementById("pretestMean").value = "10.25 (51.25%)";
+      document.getElementById("posttestMean").value = "17.50 (87.50%)";
+      document.getElementById("gainStat").value = "+36.25% (t = 14.82, p < .01)";
+      document.getElementById("quantResult").value = "1) คะแนนหลังเรียน (x̄ = 17.50, S.D. = 1.24) สูงกว่าก่อนเรียน (x̄ = 10.25, S.D. = 1.66) อย่างมีนัยสำคัญที่ระดับ .01\n2) นักเรียนทั้ง 12 คน (ร้อยละ 100) ผ่านเกณฑ์ร้อยละ 75\n3) ความพึงพอใจอยู่ในระดับมากที่สุด (x̄ = 4.76, S.D. = 0.38)";
+      document.getElementById("qualResult").value = "นักเรียนมีส่วนร่วมและกล้าแสดงความคิดเห็นมากขึ้น สามารถแยกประเด็นคำถาม ใคร ทำอะไร ที่ไหน เมื่อไร อย่างไร เป็นแผนผังความคิดและปรับปรุงงานด้วยตนเองได้อย่างเป็นระบบ";
+
+      document.getElementById("applySuggest").value = "ครูควรเลือกบทอ่านหรือนิทานท้องถิ่นที่เหมาะกับวัยผู้เรียน และจัดกิจกรรมแลกเปลี่ยนแผนผังความคิดหน้าชั้นเรียนเพื่อเสริมความมั่นใจ";
+      document.getElementById("futureSuggest").value = "ควรต่อยอดพัฒนาชุดแบบฝึกทักษะเป็นสื่อดิจิทัลเชิงโต้ตอบ (Interactive Worksheet) หรือศึกษาเปรียบเทียบผลในทักษะการเขียนสรุปความและระดับชั้นอื่น";
+
+      renderAllChips();
+      updateReadiness();
+      generateAllPrompts();
+    }
+
+    function resetForm() {
+      if (!confirm("ต้องการล้างข้อมูลในฟอร์มทั้งหมดเพื่อกรอกงานวิจัยใหม่ใช่หรือไม่?")) return;
+      const ids = [
+        "researchTitle","researcherName","schoolName",
+        "problemImportance","problemEvidence","population","sampleGroup",
+        "independentVar","dependentVar","innovationTools","dataTools",
+        "qualityInnovation","qualityDataTools","researchProcedure","dataAnalysisDetail",
+        "fullScore","pretestMean","posttestMean","gainStat","quantResult","qualResult",
+        "applySuggest","futureSuggest"
+      ];
+      ids.forEach(id => document.getElementById(id).value = "");
+      document.getElementById("agencyName").value = "สำนักงานเขตพื้นที่การศึกษาประถมศึกษาพระนครศรีอยุธยา เขต 2";
+      document.getElementById("objectivesList").innerHTML = "";
+      addObjective("");
+      selectedQualityMethods = [];
+      selectedStats = [];
+      renderAllChips();
+      updateReadiness();
+      document.getElementById("prompt1").value = "";
+      document.getElementById("prompt2").value = "";
+      document.getElementById("prompt3").value = "";
+      document.getElementById("outputMetaText").textContent = "กรอกข้อมูลงานวิจัยแล้วกดปุ่ม 'สร้างชุด Prompt อินโฟกราฟิก A4 แนวตั้ง'";
+    }
+
+    loadSampleData();
   </script>
 </body>
 </html>
